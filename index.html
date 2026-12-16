@@ -23,7 +23,8 @@
   <meta name="twitter:description" content="Android 隐私、系统组件与设备自主权。这里是沙暴-C 的公开项目主页。">
   <meta name="twitter:image" content="https://overdose.cmd.page/og.png">
   <link rel="canonical" href="https://overdose.cmd.page/">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.png" type="image/png" sizes="256x256">
+  <link rel="apple-touch-icon" href="favicon.png">
   <style>
     :root {
       color-scheme: dark;
@@ -177,26 +178,17 @@
       color: var(--ink);
     }
     .brand-sigil {
-      position: relative;
       display: block;
-      width: 2rem; height: 2rem;
+      width: 2.5rem; height: 2.5rem;
       flex: none;
-      border: 1px solid var(--accent-line);
-      border-radius: 50%;
-      overflow: hidden;
-      transition: border-color 0.25s ease, transform 0.25s ease;
+      object-fit: contain;
+      filter: brightness(1.15) saturate(1.08) drop-shadow(0 0 0.55rem rgba(198, 0, 214, 0.28));
+      transition: transform 0.25s ease, filter 0.25s ease;
     }
-    .brand-sigil i {
-      position: absolute;
-      left: 0.28rem; right: 0.28rem;
-      height: 1px;
-      background: var(--accent);
-      transform: rotate(-24deg);
+    .brand:hover .brand-sigil {
+      transform: translateY(-1px) rotate(-5deg) scale(1.04);
+      filter: brightness(1.28) saturate(1.12) drop-shadow(0 0 0.75rem rgba(198, 0, 214, 0.38));
     }
-    .brand-sigil i:nth-child(1) { top: 0.62rem; }
-    .brand-sigil i:nth-child(2) { top: 0.92rem; left: 0.48rem; opacity: 0.7; }
-    .brand-sigil i:nth-child(3) { top: 1.22rem; left: 0.28rem; opacity: 0.4; }
-    .brand:hover .brand-sigil { border-color: var(--accent); transform: rotate(-8deg); }
     .brand-copy { display: flex; flex-direction: column; line-height: 1; }
     .brand-name { font-size: 1.02rem; font-weight: 800; letter-spacing: 0.08em; }
     .brand-en {
@@ -854,7 +846,7 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="沙暴-C，回到首页">
-        <span class="brand-sigil" aria-hidden="true"><i></i><i></i><i></i></span>
+        <img class="brand-sigil" src="favicon.png" alt="" width="40" height="40">
         <span class="brand-copy">
           <span class="brand-name">沙暴-C</span>
           <span class="brand-en" aria-hidden="true">SANDSTORM-C</span>
@@ -1050,7 +1042,7 @@
     <div class="wrap">
       <div class="footer-top">
         <a class="brand" href="#top" aria-label="沙暴-C，回到首页">
-          <span class="brand-sigil" aria-hidden="true"><i></i><i></i><i></i></span>
+          <img class="brand-sigil" src="favicon.png" alt="" width="40" height="40">
           <span class="brand-copy">
             <span class="brand-name">沙暴-C</span>
             <span class="brand-en" aria-hidden="true">SANDSTORM-C</span>

@@ -19,5 +19,5 @@ python -m http.server 8000
 
 - `index.html`：页面结构、样式与交互
 - `og.png`：1200 × 630 的分享卡片
-- `favicon.svg`：站点图标
+- `favicon.png`：站点图标（透明背景的 256 × 256 PNG），同时用于页眉、页脚品牌标识和分享卡片。
 - `CNAME`：自定义域名，供 GitHub Pages 使用
