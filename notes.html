@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b0c0e">
+  <meta name="theme-color" content="#000000">
   <title>Android 隐私实践笔记</title>
   <meta name="description" content="完整收录《Android 隐私实践笔记》：面向国产定制 Android 用户的工具、边界、清理步骤、网络与回滚方式。13 章全文，可逐章阅读。">
   <meta property="og:title" content="Android 隐私实践笔记">
@@ -12,75 +12,34 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="og.png">
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="theme-dark.css">
+  <link rel="stylesheet" href="app.css">
+  <script src="search-index.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body class="notes-page">
   <a class="skip-link" href="#note-content">跳到笔记正文</a>
   <div class="reading-progress" aria-hidden="true"><i></i></div>
-  <div class="domain-notice" role="note" aria-label="域名声明">
-  <div class="wrap notice-inner">
-    <span class="notice-lead"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.3 21 19.1H3L12 3.3Z"/><path d="M12 9.1v4.7"/><circle cx="12" cy="16.4" r=".85" fill="currentColor" stroke="none"/></svg><span>重要声明</span><span class="en">NOTICE</span></span>
-    <p class="notice-text">本站域名 <code>overdose.cmd.page</code> 由 AI 因选择困难随机选定，仅作页面访问地址；与任何药物使用或违法行为无关。</p>
-  </div>
-</div>
-  <header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand" href="index.html" aria-label="返回首页">
-      <img class="brand-sigil" src="favicon.png" alt="" width="38" height="38">
-    </a>
-    <div class="header-right">
-      <nav class="primary-nav" aria-label="主要导航">
-        <a class="nav-link" href="index.html">项目概要</a>
-        <a class="nav-link" href="index.html#scope">适用边界</a>
-        <a class="nav-link" href="index.html#domain">域名声明</a>
-        <a class="nav-link is-active" href="notes.html" aria-current="page">实践笔记</a>
-      </nav>
-      <a class="header-toc" href="#note-content">目录 <span aria-hidden="true">↓</span></a>
-    </div>
-  </div>
-</header>
-
-  <main id="main">
-    <header class="reader-hero">
-      <div class="reader-wrap">
-        <nav class="breadcrumb" aria-label="面包屑">
-          <a href="index.html">项目主页</a><span class="slash" aria-hidden="true">/</span><span aria-current="page">Android 隐私实践笔记</span>
-        </nav>
-        <div class="reader-hero-grid">
-          <div class="reader-hero-main">
-            <p class="eyebrow enter">公开笔记 <span class="sep" aria-hidden="true"></span><span class="en">FIELD NOTES / ANDROID PRIVACY</span></p>
-            <h1 id="note-title"><span class="title-line enter enter-2">对于仍然坚持使用</span><span class="title-line enter enter-2">国产手机者的建议</span></h1>
-            <p class="reader-lede enter enter-3">面向仍然使用国内定制 ROM（MIUI / HyperOS / ColorOS / OriginOS 等）的用户。</p>
-            <p class="reader-lede enter enter-3"><strong>不要求 root、不要求刷机。</strong>需要 Windows 系统电脑，或于 Wi-Fi 环境中启用无线调试并输入配对码。</p>
-            <aside class="caution-ribbon enter enter-3" aria-label="使用提醒"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.3 21 19.1H3L12 3.3Z"/><path d="M12 9.1v4.7"/><circle cx="12" cy="16.4" r=".85" fill="currentColor" stroke="none"/></svg><span>注意：使用 Canta 时应谨慎处理标记为 UNSAFE 的组件，可能导致重启异常。</span></aside>
-          </div>
-          <aside class="field-note reader-note enter enter-3 tool-note" aria-label="笔记提到的工具链接一览">
-            <div class="field-note-head"><span class="label">工具索引</span><span class="en">TOOL LINKS / 04</span></div>
-            <ol class="tool-index">
-              <li><a href="https://github.com/RikkaApps/Shizuku" target="_blank" rel="noopener noreferrer" aria-label="Shizuku，免 root 调用系统 API（GitHub，新窗口打开）"><span class="tool-title"><span>Shizuku</span><span class="arrow" aria-hidden="true">↗</span></span><span class="tool-desc">免 root 调用系统 API</span></a></li><li><a href="https://github.com/samolego/Canta" target="_blank" rel="noopener noreferrer" aria-label="Canta，冻结、清理预装应用的图形界面（GitHub，新窗口打开）"><span class="tool-title"><span>Canta</span><span class="arrow" aria-hidden="true">↗</span></span><span class="tool-desc">冻结、清理预装应用的图形界面</span></a></li><li><a href="https://github.com/wxxsfxyzm/InstallerX-Revived" target="_blank" rel="noopener noreferrer" aria-label="InstallerX Revived，替代厂商安装器的安装界面（GitHub，新窗口打开）"><span class="tool-title"><span>InstallerX Revived</span><span class="arrow" aria-hidden="true">↗</span></span><span class="tool-desc">替代厂商安装器的安装界面</span></a></li><li><a href="https://github.com/iamr0s/Dhizuku" target="_blank" rel="noopener noreferrer" aria-label="Dhizuku，以 Device Owner 身份管理设备（GitHub，新窗口打开）"><span class="tool-title"><span>Dhizuku</span><span class="arrow" aria-hidden="true">↗</span></span><span class="tool-desc">以 Device Owner 身份管理设备</span></a></li>
-            </ol>
-            <p class="tool-note-foot"><span>项目原文提到的工具</span><span>官方仓库 · 新窗口打开</span></p>
-          </aside>
-        </div>
-        <div class="reader-meta" aria-label="笔记信息">
-          <span class="meta-item">13 个章节</span>
-          <span class="meta-item">38 个小节</span>
-          <span class="meta-item">18 处代码</span>
-          <span class="meta-item">约 1.19 万字</span>
-          <span class="meta-item meta-asof"><time datetime="2026-12-16">资料核对 2026-12-16</time></span>
-        </div>
+  <div class="app app--reader">
+    <header class="reader-header">
+      <div class="reader-toolbar">
+        <div class="toolbar-lead"><a class="icon-button" href="index.html" aria-label="返回项目概览"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a><span class="mono">( FIELD NOTES )</span></div>
+        <button class="icon-button" type="button" data-search-open aria-label="搜索笔记"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg></button>
       </div>
+      <p class="mono-kicker">ANDROID PRIVACY <span aria-hidden="true">/</span> 2026-12-16</p>
+      <h1 id="note-title"><span class="title-line">对于仍然坚持使用</span><span class="title-line">国产手机者的建议</span></h1>
+      <p class="reader-lede">面向仍然使用国内定制 ROM（MIUI / HyperOS / ColorOS / OriginOS 等）的用户。</p>
+      <p class="reader-lede"><strong>不要求 root、不要求刷机。</strong>需要 Windows 系统电脑，或于 Wi-Fi 环境中启用无线调试并输入配对码。</p>
+      <aside class="caution-ribbon" aria-label="使用提醒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 19.5H3L12 3.5Z"/><path d="M12 9.2v4.8"/><path d="M12 17h.01"/></svg><span>注意：使用 Canta 时应谨慎处理标记为 UNSAFE 的组件，可能导致重启异常。</span></aside>
+      <div class="reader-meta" aria-label="笔记信息"><span class="live-tag"><span class="red-dot" role="img" aria-label="已复核"></span><time datetime="2026-12-16">资料核对 2026-12-16</time></span><span>13 章</span><span>38 节</span><span>18 处代码</span><span>约 1.19 万字</span></div>
+      <nav class="quick-tools" aria-label="笔记提到的工具"><a class="tool-pill" href="https://github.com/RikkaApps/Shizuku" target="_blank" rel="noopener noreferrer">Shizuku<span class="arrow" aria-hidden="true">↗</span></a><a class="tool-pill" href="https://github.com/samolego/Canta" target="_blank" rel="noopener noreferrer">Canta<span class="arrow" aria-hidden="true">↗</span></a><a class="tool-pill" href="https://github.com/wxxsfxyzm/InstallerX-Revived" target="_blank" rel="noopener noreferrer">InstallerX Revived<span class="arrow" aria-hidden="true">↗</span></a><a class="tool-pill" href="https://github.com/iamr0s/Dhizuku" target="_blank" rel="noopener noreferrer">Dhizuku<span class="arrow" aria-hidden="true">↗</span></a></nav>
     </header>
 
     <div class="reader-shell" id="note-content" tabindex="-1">
-      <div class="reader-wrap reader-layout">
+      <div class="reader-layout">
         <aside class="reader-aside">
           <nav class="toc" aria-label="章节导航">
-            <p class="toc-kicker"><span>笔记目录</span><span class="en">CONTENTS</span></p>
-            <ol>
-              <li><a href="#section-01"><span class="toc-num">01</span><span>能与不能</span></a></li>
+            <p class="toc-kicker"><span>笔记目录</span><span class="en">CONTENTS / 13</span></p>
+            <ol><li><a href="#section-01"><span class="toc-num">01</span><span>能与不能</span></a></li>
 <li><a href="#section-02"><span class="toc-num">02</span><span>准备</span></a></li>
 <li><a href="#section-03"><span class="toc-num">03</span><span>Shizuku</span></a></li>
 <li><a href="#section-04"><span class="toc-num">04</span><span>Canta</span></a></li>
@@ -92,19 +51,14 @@
 <li><a href="#section-10"><span class="toc-num">10</span><span>网络层</span></a></li>
 <li><a href="#section-11"><span class="toc-num">11</span><span>一套可执行的顺序</span></a></li>
 <li><a href="#section-12"><span class="toc-num">12</span><span>回滚</span></a></li>
-<li><a href="#section-13"><span class="toc-num">13</span><span>结语</span></a></li>
-            </ol>
+<li><a href="#section-13"><span class="toc-num">13</span><span>结语</span></a></li></ol>
             <p class="toc-foot">依据公开 README 排版。<br>具体操作以对应项目的实际版本为准。</p>
           </nav>
         </aside>
-
         <article class="note-body" aria-labelledby="note-title">
           <details class="toc-mobile">
             <summary><span>笔记目录</span><span class="toc-summary-note">13 章 · 38 节 · 18 处代码</span></summary>
-            <div class="toc-mobile-inner">
-              <nav class="toc" aria-label="移动端章节导航">
-                <ol>
-                  <li><a href="#section-01"><span class="toc-num">01</span><span>能与不能</span></a></li>
+            <div class="toc-mobile-inner"><nav class="toc" aria-label="移动端章节导航"><ol><li><a href="#section-01"><span class="toc-num">01</span><span>能与不能</span></a></li>
 <li><a href="#section-02"><span class="toc-num">02</span><span>准备</span></a></li>
 <li><a href="#section-03"><span class="toc-num">03</span><span>Shizuku</span></a></li>
 <li><a href="#section-04"><span class="toc-num">04</span><span>Canta</span></a></li>
@@ -116,10 +70,7 @@
 <li><a href="#section-10"><span class="toc-num">10</span><span>网络层</span></a></li>
 <li><a href="#section-11"><span class="toc-num">11</span><span>一套可执行的顺序</span></a></li>
 <li><a href="#section-12"><span class="toc-num">12</span><span>回滚</span></a></li>
-<li><a href="#section-13"><span class="toc-num">13</span><span>结语</span></a></li>
-                </ol>
-              </nav>
-            </div>
+<li><a href="#section-13"><span class="toc-num">13</span><span>结语</span></a></li></ol></nav></div>
           </details>
           <aside class="freshness-strip" aria-label="资料时效">
             <strong>时效提示</strong>
@@ -207,9 +158,9 @@
 </ol>
 <p class="microhead"><strong>电脑 ADB</strong></p>
 <p>以下为 Shizuku v13.6.0 发布说明中的启动命令。不同版本可能再次调整，请与手机上的 Shizuku 提示对照：</p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell
 pm_path=$(pm path moe.shizuku.privileged.api) &amp;&amp; apk_path=${pm_path#package:} &amp;&amp; $(dirname $apk_path)/lib/*/libshizuku.so
-</code></pre>
+</code></pre></div>
 <p>无线调试配对时先执行 <code>adb pair &lt;IP&gt;:&lt;配对端口&gt;</code>；若 adb 尚未连接设备，再执行 <code>adb connect &lt;IP&gt;:&lt;调试端口&gt;</code>。端口以手机“无线调试”页面显示的为准。顾名思义，电脑端需要先安装 ADB</p>
 <h3 id="part-02"><span class="part-no">3.2</span><span class="part-name">后续维护</span></h3>
 <ul>
@@ -545,9 +496,9 @@ pm_path=$(pm path moe.shizuku.privileged.api) &amp;&amp; apk_path=${pm_path#pack
 </table></div>
 <p>APK 在主分区，执行<code>pm install-existing</code> 即可恢复，不必重新下载。是否卸载取决于对应功能的使用与否</p>
 <p>如希望于多个用户空间内保持一致（例如主账户与工作资料、安全空间），对每个用户分别执行一次：</p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell pm uninstall --user 0 &lt;包名&gt;
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell pm uninstall --user 0 &lt;包名&gt;
 adb shell pm uninstall --user &lt;编号&gt; &lt;包名&gt;
-</code></pre>
+</code></pre></div>
 <p>首先确认目标用户里该包状态为 <code>installed=true</code>，不要对已为 <code>false</code> 的包重复操作</p>
 <p>多用户空间的取舍值得思考。全量同步会让所有用户空间看起来一字不差，但这未必是好事。
 电幕前留点东西反而更自然。把商店或输入法保留，是没有成本且明智的选择</p>
@@ -606,13 +557,13 @@ adb shell pm uninstall --user &lt;编号&gt; &lt;包名&gt;
 </blockquote>
 <h3 id="part-11">处理方式</h3>
 <p>两者都可以用同一条命令处理，不需要 root</p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell pm uninstall --user 0 com.mobiletools.systemhelper
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell pm uninstall --user 0 com.mobiletools.systemhelper
 adb shell pm uninstall --user 0 com.miui.guardprovider
-</code></pre>
+</code></pre></div>
 <p><code>pm uninstall --user 0</code> 会清空该用户下的数据目录 <code>ceDataInode</code> 。如果希望保留数据目录，加 <code>-k</code> ，日常使用中保留数据没有意义，通常不建议</p>
 <p>验证：</p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell dumpsys package com.mobiletools.systemhelper | grep -E &quot;User 0:|installed=&quot;
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell dumpsys package com.mobiletools.systemhelper | grep -E &quot;User 0:|installed=&quot;
+</code></pre></div>
 <p>应当看到 <code>installed=false</code>、<code>ceDataInode=-1</code>。</p>
 <p class="microhead"><strong>限制：</strong></p>
 <ol>
@@ -672,8 +623,8 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 </table></div>
 <h3 id="part-14"><span class="part-no">5.3</span><span class="part-name">设置要点</span></h3>
 <p>仍需在系统里确认</p>
-<pre class="code-block" data-language="text" tabindex="0"><code class="language-text">设置 → 系统 → 语言与输入法 → 输入法管理
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">text</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="text" tabindex="0"><code class="language-text">设置 → 系统 → 语言与输入法 → 输入法管理
+</code></pre></div>
 <ul>
 <li>只保留一个默认输入法</li>
 <li>关闭 允许输入法访问联系人</li>
@@ -734,8 +685,8 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 <li>给开源项目</li>
 <li>用完后移除：</li>
 </ul>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell dpm remove-active-admin com.rosan.dhizuku/.server.DhizukuDAReceiver
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell dpm remove-active-admin com.rosan.dhizuku/.server.DhizukuDAReceiver
+</code></pre></div>
 <ul>
 <li>不使用时关闭 Dhizuku 的守护服务</li>
 </ul>
@@ -821,13 +772,13 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 </ul>
 <p><em>网络这一层的做法单独写在第十节，它是全文里最不容易被上游改动绕过的一环</em></p>
 <h3 id="part-29"><span class="part-no">9.4</span><span class="part-name">开发者选项</span></h3>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell settings get global adb_enabled
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell settings get global adb_enabled
+</code></pre></div>
 <p>不用 adb 时建议关闭，避免 USB 接口暴露调试能力</p>
 <h3 id="part-30"><span class="part-no">9.5</span><span class="part-name">广告标识符</span></h3>
 <p>在带 Google Play 服务的较新 Android 版本上，可以重置或删除广告 ID。删除后，应用读取到的是一串零；旧版系统或部分国内 ROM 可能只提供“重置广告 ID”或停用个性化广告，入口也不尽相同。</p>
-<pre class="code-block" data-language="text" tabindex="0"><code class="language-text">设置 → 隐私 → 广告 → 删除广告 ID
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">text</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="text" tabindex="0"><code class="language-text">设置 → 隐私 → 广告 → 删除广告 ID
+</code></pre></div>
 <p>以上路径是原生 Android 的常见入口，具体以本机系统与 ROM 的设置项为准；广告标识符的可用性也取决于设备是否带有对应的系统服务。</p>
 </section>
 
@@ -923,8 +874,8 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 </tbody>
 </table></div>
 <p>这一条在公开拆解记录中有明确出处,运营商 DM 平台的域名通常遵循类似的命名规则，可以按后缀匹配整组</p>
-<pre class="code-block" data-language="text" tabindex="0"><code class="language-text">DOMAIN-SUFFIX,wo.com.cn,REJECT
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">text</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="text" tabindex="0"><code class="language-text">DOMAIN-SUFFIX,wo.com.cn,REJECT
+</code></pre></div>
 <p class="microhead"><strong>小米反诈与安全</strong></p>
 <div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
 <thead>
@@ -946,11 +897,11 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 </table></div>
 <p>这两个域名出现在同一批公开讨论中。小米的域名分布很广，逐个列举不可行，更实际的做法是按后缀处理</p>
 <p class="microhead"><strong>按后缀拦截的做法</strong></p>
-<pre class="code-block" data-language="text" tabindex="0"><code class="language-text">DOMAIN-SUFFIX,miui.com,REJECT
+<div class="code-shell"><div class="code-head"><span class="code-lang">text</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="text" tabindex="0"><code class="language-text">DOMAIN-SUFFIX,miui.com,REJECT
 DOMAIN-SUFFIX,xiaomi.com,REJECT
 DOMAIN-SUFFIX,mi.com,REJECT
 DOMAIN-SUFFIX,wo.com.cn,REJECT
-</code></pre>
+</code></pre></div>
 <p><strong>不要直接照抄这四条</strong> 三个小米域名覆盖了云服务、账号、主题、应用商店、系统更新、推送在内的一切。设备会失去大部分在线功能，系统界面会一直加载。正确做法是</p>
 <ol>
 <li>添加明确需拦截的条目，开日志观察一周</li>
@@ -965,7 +916,7 @@ DOMAIN-SUFFIX,wo.com.cn,REJECT
 <li><strong>走默认策略</strong></li>
 </ol>
 <p>一个最小可用的规则集：</p>
-<pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">rules:
+<div class="code-shell"><div class="code-head"><span class="code-lang">yaml</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">rules:
   # 1. 明确放行（按需补充）
   - DOMAIN-SUFFIX,xiaomi.com,DIRECT
   - DOMAIN-SUFFIX,miui.com,DIRECT
@@ -978,9 +929,9 @@ DOMAIN-SUFFIX,wo.com.cn,REJECT
 
   # 3. 默认
   - MATCH,DIRECT
-</code></pre>
+</code></pre></div>
 <p>有趣的是，第 2 组在第 1 组之后，而 <code>flash.sec.miui.com</code> 的父域是 <code>miui.com</code>，组 1 的 <code>DOMAIN-SUFFIX,miui.com</code> 会先命中。<strong>拦截规则要放在放行规则前面</strong>，但拦截规则要写得足够具体。正确顺序：</p>
-<pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">rules:
+<div class="code-shell"><div class="code-head"><span class="code-lang">yaml</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">rules:
   # 1. 只拦具体域名
   - DOMAIN,dm.wo.com.cn,REJECT
   - DOMAIN,fraud-detection.engine.miui.com,REJECT
@@ -992,11 +943,11 @@ DOMAIN-SUFFIX,wo.com.cn,REJECT
 
   # 3. 默认
   - MATCH,DIRECT
-</code></pre>
+</code></pre></div>
 <p><code>REJECT</code> 会直接断开连接（TCP 发 RST，UDP 丢弃），比 <code>REJECT-DROP</code> 更快给出失败。如果某些组件在收到 RST 后会反复重试，改用 <code>REJECT-DROP</code> 反而能减少无谓的流量</p>
 <p class="microhead"><strong>日志：</strong></p>
-<pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">log-level: info
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">yaml</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">log-level: info
+</code></pre></div>
 <p>在 Mihomo 的界面或日志页看 <code>REJECT</code> 条目。细节转 <code>debug</code>，代价是日志量极大</p>
 <p><strong>分应用处理</strong> Mihomo 支持按应用（包名）决定是否接管，把需要联网的应用放进去，其余不接管，对系统界面影响最小</p>
 <h3 id="part-35"><span class="part-no">10.5</span><span class="part-name">移动网络下的注意事项</span></h3>
@@ -1008,8 +959,8 @@ DOMAIN-SUFFIX,wo.com.cn,REJECT
 <li>部分 ROM 的“智能网络切换”会临时改变路由</li>
 </ul>
 <p><strong>排查方法</strong>：在 VPN 开启状态下，用 <code>adb shell</code> 检查是否存在 tun 接口</p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell ip -o link show | grep -E &quot;tun|utun&quot;
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell ip -o link show | grep -E &quot;tun|utun&quot;
+</code></pre></div>
 <p>有输出只能说明 TUN 接口存在，不足以证明全部流量都被接管；没有输出则说明本轮检查未发现对应接口，应回到 VPN 应用确认工作模式。部分实现还可能使用其它接口名。</p>
 <p>另外，系统级 VPN/TUN 与应用内代理（HTTP/SOCKS）的接管范围不同：后者通常只影响主动使用该代理的应用，系统进程未必经过；要覆盖更多流量，一般需启用 VPN/TUN，并在规则或分应用设置里处理相应包名。启用 TUN 也不等于所有进程都必然经过它。</p>
 <h3 id="part-36"><span class="part-no">10.6</span><span class="part-name">如何验证拦截生效</span></h3>
@@ -1018,12 +969,12 @@ DOMAIN-SUFFIX,wo.com.cn,REJECT
 <p>在 Mihomo 的日志里搜目标域名，确认出现 <code>REJECT</code> 而不是 <code>DIRECT</code></p>
 <p class="microhead"><strong>二、通过 ADB 主动发起 TCP 请求</strong></p>
 <p>不要用 <code>ping</code> 作为唯一判据：Mihomo/Clash 的 TUN 转发通常处理 TCP/UDP，ICMP 是否进入规则取决于实现；<code>ping</code> 成功并不能证明 REJECT 规则没有生效。可用 <code>nc</code> 发起 TCP 连接测试（部分设备可能没有该命令）：</p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell &quot;toybox nc -w 3 dm.wo.com.cn 80&quot;
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell &quot;toybox nc -w 3 dm.wo.com.cn 80&quot;
+</code></pre></div>
 <p>若连接很快失败或超时，且 Mihomo 日志中出现 <code>REJECT</code>，才说明规则对该连接生效；若连接成功，需检查规则顺序、分应用接管范围及使用的配置。没有 <code>nc</code> 时，可在设备浏览器访问 <code>http://dm.wo.com.cn</code>，并以 Mihomo 连接日志核对命中的规则。</p>
 <p class="microhead"><strong>三、隧道是否存在</strong></p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell ip -o link show | grep tun
-</code></pre>
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell ip -o link show | grep tun
+</code></pre></div>
 <p>没有 tun 接口玩个蛋</p>
 <h3 id="part-37"><span class="part-no">10.7</span><span class="part-name">关系</span></h3>
 <p>两者解决的是不同问题</p>
@@ -1041,7 +992,7 @@ DOMAIN-SUFFIX,wo.com.cn,REJECT
 </ol>
 <h3 id="part-38"><span class="part-no">10.8</span><span class="part-name">抄作业</span></h3>
 <p>作为起点。保留小米云服务与推送</p>
-<pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">rules:
+<div class="code-shell"><div class="code-head"><span class="code-lang">yaml</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">rules:
   # 采集端点
   - DOMAIN,dm.wo.com.cn,REJECT
   - DOMAIN-SUFFIX,wo.com.cn,REJECT
@@ -1054,7 +1005,7 @@ DOMAIN-SUFFIX,wo.com.cn,REJECT
   - DOMAIN-SUFFIX,mi.com,DIRECT
 
   - MATCH,DIRECT
-</code></pre>
+</code></pre></div>
 <p>替换掉 <code>MATCH,DIRECT</code> 可接入自己的策略组。如日常用途是分流翻墙，把默认策略换成分组名即可，拦截规则保持不动</p>
 </section>
 
@@ -1076,7 +1027,7 @@ DOMAIN-SUFFIX,wo.com.cn,REJECT
 <section class="note-chapter" aria-labelledby="section-12">
 <h2 id="section-12"><span class="chapter-index" aria-hidden="true">12</span><span class="chapter-title">回滚</span></h2>
 <p>每条操作都有对应的回滚方式，建议在开始前保存</p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash"># 查看某个包的状态
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash"># 查看某个包的状态
 adb shell dumpsys package &lt;包名&gt; | grep -E &quot;User 0:|enabled=|installed=&quot;
 
 # 恢复冻结
@@ -1090,7 +1041,7 @@ adb shell dpm remove-active-admin com.rosan.dhizuku/.server.DhizukuDAReceiver
 
 # 恢复系统更新
 adb shell pm enable com.android.updater
-</code></pre>
+</code></pre></div>
 </section>
 
 <section class="note-chapter" aria-labelledby="section-13">
@@ -1106,42 +1057,36 @@ adb shell pm enable com.android.updater
             <div class="audit-head"><span class="label" id="audit-title">校对与时效</span><span class="en">REVIEW / 2026-12-16</span></div>
             <p class="audit-lede">本次复核了工具链接、发布版本与容易随系统变化的技术表述，具体更新如下。</p>
             <ul>
-              <li><strong>工具链接</strong>修正 InstallerX Revived 与 Dhizuku 的两个失效地址；Shizuku、Canta 地址复核有效。</li>
-              <li><strong>Shizuku</strong>启动命令更新至 v13.6.0 发布说明；该版本于 2025-05-25 发布，支持 Android 16 QPR1。</li>
-              <li><strong>InstallerX Revived</strong>更新至 26.09 的部署说明：在线/离线合并为单一 APK，自动锁定默认安装器已移除；26.09 是最后一个支持 Android 8.0/8.1 的版本。</li>
-              <li><strong>验证方法</strong>不再把 <code>ping</code> 成功当作 REJECT 失效的依据，改用 TCP 连接测试与代理日志交叉确认；补充 TUN 接口存在不等于全部流量被接管的说明。</li>
-              <li><strong>表述限定</strong>为广告 ID 设置路径、OTA 占位做法、第三方拆解结论与采集域名补充适用范围、来源或时效提示。</li>
+              <li><strong>工具链接</strong>　修正 InstallerX Revived 与 Dhizuku 的两个失效地址；Shizuku、Canta 地址复核有效。</li>
+              <li><strong>Shizuku</strong>　启动命令更新至 v13.6.0 发布说明；该版本于 2025-05-25 发布，支持 Android 16 QPR1。</li>
+              <li><strong>InstallerX Revived</strong>　更新至 26.09 的部署说明：在线/离线合并为单一 APK，自动锁定默认安装器已移除；26.09 是最后一个支持 Android 8.0/8.1 的版本。</li>
+              <li><strong>验证方法</strong>　不再把 <code>ping</code> 成功当作 REJECT 失效的依据，改用 TCP 连接测试与代理日志交叉确认；补充 TUN 接口存在不等于全部流量被接管的说明。</li>
+              <li><strong>表述限定</strong>　为广告 ID 设置路径、OTA 占位做法、第三方拆解结论与采集域名补充适用范围、来源或时效提示。</li>
             </ul>
             <p class="audit-foot">版本与日期取自各项目 GitHub Releases，核对日 2026-12-16。资料可能再次过时，请以本机实测与上游最新说明为准。</p>
           </section>
 
           <div class="article-end">
             <div><span class="label">END OF NOTE</span><p>以上为笔记全文。技术步骤与风险提示均来自原始 README，本站仅作阅读排版。</p></div>
-            <a class="btn btn-primary" href="index.html">返回项目主页 <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="pill pill-light" href="index.html">返回项目概览 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           </div>
         </article>
       </div>
     </div>
-  </main>
-
-  <footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-top">
-      <a class="footer-brand" href="index.html" aria-label="返回首页">
-        <img class="brand-sigil" src="favicon.png" alt="" width="36" height="36">
-      </a>
-      <p class="footer-note">公开资料 · 技术说明</p>
-      <nav class="footer-links" aria-label="页脚链接">
-        <a href="index.html#overview">项目概要</a>
-        <a href="index.html#scope">适用边界</a>
-        <a href="notes.html">实践笔记</a>
-      </nav>
-    </div>
-    <div class="footer-bottom">
-      <p>© 2026 · 仅供查阅与核验</p>
-      <p>资料核对 · 2026-12-16</p>
-    </div>
   </div>
-</footer>
+  <nav class="tabbar" aria-label="主要导航"><a class="tab" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/></svg><span>概览</span></a><a class="tab" href="index.html#scope"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 6.4v5c0 4.2-2.8 7-7 9.1-4.2-2.1-7-4.9-7-9.1v-5l7-2.9Z"/><path d="M9 12h6"/></svg><span>边界</span></a><a class="tab" href="index.html#domain"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.5 2.4 3.9 5.1 3.9 8.2s-1.4 5.8-3.9 8.2c-2.5-2.4-3.9-5.1-3.9-8.2s1.4-5.8 3.9-8.2Z"/></svg><span>声明</span></a><a class="tab is-active" href="notes.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C9.8 5.1 7.1 4.8 4.5 5.6v12.1c2.6-.8 5.3-.5 7.5 1 2.2-1.5 4.9-1.8 7.5-1V5.6c-2.6-.8-5.3-.5-7.5 1Z"/><path d="M12 6.6v12.1"/></svg><span>笔记</span></a></nav>
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+  <div class="search-panel">
+    <div class="search-head">
+      <div><p class="mono-kicker">SEARCH / FIELD NOTES</p><h2 id="search-title">搜索笔记</h2></div>
+      <button class="icon-button search-close" type="button" data-search-close aria-label="关闭搜索"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg><span class="sr-only">搜索章节或小节标题</span>
+      <input id="search-input" type="search" name="q" placeholder="章节、小节或工具名" autocomplete="off" spellcheck="false" aria-controls="search-results">
+    </label>
+    <p class="search-meta" id="search-meta">可搜索 13 个章节与 38 个小节标题。</p>
+    <div class="search-results" id="search-results" role="region" aria-live="polite" aria-label="搜索结果"></div>
+  </div>
+</dialog>
 </body>
 </html>
