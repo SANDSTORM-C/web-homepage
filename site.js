@@ -233,6 +233,37 @@
     });
   });
 
+  /* ---------- Bottom navigation: follow in-page tab destinations ---------- */
+  const tabbar = document.querySelector(".tabbar");
+  if (tabbar) {
+    const isHome = document.body.classList.contains("home-page");
+    const homeTabs = Array.from(tabbar.querySelectorAll('.tab[href^="index.html"]'));
+    const tabForHash = new Map(homeTabs.map((link) => [
+      new URL(link.getAttribute("href"), window.location.href).hash,
+      link,
+    ]));
+    const setActiveTab = (link) => {
+      homeTabs.forEach((tab) => {
+        const active = tab === link;
+        tab.classList.toggle("is-active", active);
+        if (active) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
+      });
+    };
+    const syncTabs = () => {
+      if (!isHome) return;
+      setActiveTab(tabForHash.get(window.location.hash) || tabForHash.get(""));
+    };
+    homeTabs.forEach((link) => {
+      link.addEventListener("click", () => {
+        if (isHome) setActiveTab(link);
+      });
+    });
+    window.addEventListener("hashchange", syncTabs);
+    window.addEventListener("pageshow", syncTabs);
+    syncTabs();
+  }
+
   /* ---------- Chapter progress and active directory entry ---------- */
   const chapters = Array.from(document.querySelectorAll(".note-chapter"));
   if (!chapters.length) return;
