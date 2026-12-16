@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0c0e">
+  <title>Android 隐私实践笔记</title>
+  <meta name="description" content="完整收录《Android 隐私实践笔记》：面向国产定制 Android 用户的工具、边界、清理步骤、网络与回滚方式。13 章全文，可逐章阅读。">
+  <meta property="og:title" content="Android 隐私实践笔记">
+  <meta property="og:description" content="一份写给国产定制 Android 用户的隐私实践笔记。工具、边界、清理组件、输入法、OTA、网络与回滚。">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="og.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="theme-dark.css">
+  <script src="site.js" defer></script>
+</head>
+<body class="notes-page">
+  <a class="skip-link" href="#note-content">跳到笔记正文</a>
+  <div class="reading-progress" aria-hidden="true"><i></i></div>
+  <div class="domain-notice" role="note" aria-label="域名声明">
+  <div class="wrap notice-inner">
+    <span class="notice-lead"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.3 21 19.1H3L12 3.3Z"/><path d="M12 9.1v4.7"/><circle cx="12" cy="16.4" r=".85" fill="currentColor" stroke="none"/></svg><span>重要声明</span><span class="en">NOTICE</span></span>
+    <p class="notice-text">本站域名 <code>overdose.cmd.page</code> 由 AI 因选择困难随机选定，仅作页面访问地址；与任何药物使用或违法行为无关。</p>
+  </div>
+</div>
+  <header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="返回首页">
+      <img class="brand-sigil" src="favicon.png" alt="" width="38" height="38">
+    </a>
+    <div class="header-right">
+      <nav class="primary-nav" aria-label="主要导航">
+        <a class="nav-link" href="index.html">项目概要</a>
+        <a class="nav-link" href="index.html#scope">适用边界</a>
+        <a class="nav-link" href="index.html#domain">域名声明</a>
+        <a class="nav-link is-active" href="notes.html" aria-current="page">实践笔记</a>
+      </nav>
+      <a class="header-toc" href="#note-content">目录 <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</header>
+
+  <main id="main">
+    <header class="reader-hero">
+      <div class="reader-wrap">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="index.html">项目主页</a><span class="slash" aria-hidden="true">/</span><span aria-current="page">Android 隐私实践笔记</span>
+        </nav>
+        <div class="reader-hero-grid">
+          <div class="reader-hero-main">
+            <p class="eyebrow enter">公开笔记 <span class="sep" aria-hidden="true"></span><span class="en">FIELD NOTES / ANDROID PRIVACY</span></p>
+            <h1 id="note-title"><span class="title-line enter enter-2">对于仍然坚持使用</span><span class="title-line enter enter-2">国产手机者的建议</span></h1>
+            <p class="reader-lede enter enter-3">面向仍然使用国内定制 ROM（MIUI / HyperOS / ColorOS / OriginOS 等）的用户。</p>
+            <p class="reader-lede enter enter-3"><strong>不要求 root、不要求刷机。</strong>需要 Windows 系统电脑，或于 Wi-Fi 环境中启用无线调试并输入配对码。</p>
+            <aside class="caution-ribbon enter enter-3" aria-label="使用提醒"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.3 21 19.1H3L12 3.3Z"/><path d="M12 9.1v4.7"/><circle cx="12" cy="16.4" r=".85" fill="currentColor" stroke="none"/></svg><span>注意：使用 Canta 时应谨慎处理标记为 UNSAFE 的组件，可能导致重启异常。</span></aside>
+          </div>
+          <aside class="field-note reader-note enter enter-3" aria-label="笔记结语摘录">
+            <div class="field-note-head"><span class="label">本页结论</span><span class="en">THE TAKEAWAY</span></div>
+            <blockquote>
+              <p>把决定权从默认开启<br>改成默认关闭，<br>需要时再打开。</p>
+              <footer>——《Android 隐私实践笔记》结语</footer>
+            </blockquote>
+          </aside>
+        </div>
+        <div class="reader-meta" aria-label="笔记信息">
+          <span class="meta-item">13 个章节</span>
+          <span class="meta-item">38 个小节</span>
+          <span class="meta-item">18 处代码</span>
+          <span class="meta-item">约 1.06 万字</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="reader-shell" id="note-content" tabindex="-1">
+      <div class="reader-wrap reader-layout">
+        <aside class="reader-aside">
+          <nav class="toc" aria-label="章节导航">
+            <p class="toc-kicker"><span>笔记目录</span><span class="en">CONTENTS</span></p>
+            <ol>
+              <li><a href="#section-01"><span class="toc-num">01</span><span>能与不能</span></a></li>
+<li><a href="#section-02"><span class="toc-num">02</span><span>准备</span></a></li>
+<li><a href="#section-03"><span class="toc-num">03</span><span>Shizuku</span></a></li>
+<li><a href="#section-04"><span class="toc-num">04</span><span>Canta</span></a></li>
+<li><a href="#section-05"><span class="toc-num">05</span><span>输入法</span></a></li>
+<li><a href="#section-06"><span class="toc-num">06</span><span>InstallerX</span></a></li>
+<li><a href="#section-07"><span class="toc-num">07</span><span>Dhizuku</span></a></li>
+<li><a href="#section-08"><span class="toc-num">08</span><span>OTA</span></a></li>
+<li><a href="#section-09"><span class="toc-num">09</span><span>值得处理</span></a></li>
+<li><a href="#section-10"><span class="toc-num">10</span><span>网络层</span></a></li>
+<li><a href="#section-11"><span class="toc-num">11</span><span>一套可执行的顺序</span></a></li>
+<li><a href="#section-12"><span class="toc-num">12</span><span>回滚</span></a></li>
+<li><a href="#section-13"><span class="toc-num">13</span><span>结语</span></a></li>
+            </ol>
+            <p class="toc-foot">依据公开 README 排版。<br>具体操作以对应项目的实际版本为准。</p>
+          </nav>
+        </aside>
+
+        <article class="note-body" aria-labelledby="note-title">
+          <details class="toc-mobile">
+            <summary><span>笔记目录</span><span class="toc-summary-note">13 章 · 38 节 · 18 处代码</span></summary>
+            <div class="toc-mobile-inner">
+              <nav class="toc" aria-label="移动端章节导航">
+                <ol>
+                  <li><a href="#section-01"><span class="toc-num">01</span><span>能与不能</span></a></li>
+<li><a href="#section-02"><span class="toc-num">02</span><span>准备</span></a></li>
+<li><a href="#section-03"><span class="toc-num">03</span><span>Shizuku</span></a></li>
+<li><a href="#section-04"><span class="toc-num">04</span><span>Canta</span></a></li>
+<li><a href="#section-05"><span class="toc-num">05</span><span>输入法</span></a></li>
+<li><a href="#section-06"><span class="toc-num">06</span><span>InstallerX</span></a></li>
+<li><a href="#section-07"><span class="toc-num">07</span><span>Dhizuku</span></a></li>
+<li><a href="#section-08"><span class="toc-num">08</span><span>OTA</span></a></li>
+<li><a href="#section-09"><span class="toc-num">09</span><span>值得处理</span></a></li>
+<li><a href="#section-10"><span class="toc-num">10</span><span>网络层</span></a></li>
+<li><a href="#section-11"><span class="toc-num">11</span><span>一套可执行的顺序</span></a></li>
+<li><a href="#section-12"><span class="toc-num">12</span><span>回滚</span></a></li>
+<li><a href="#section-13"><span class="toc-num">13</span><span>结语</span></a></li>
+                </ol>
+              </nav>
+            </div>
+          </details>
+          <section class="note-chapter" aria-labelledby="section-01">
+<h2 id="section-01"><span class="chapter-index" aria-hidden="true">01</span><span class="chapter-title">能与不能</span></h2>
+<p>避免读者产生错误的期望。</p>
+<p class="microhead"><strong>可预防：</strong></p>
+<ul>
+<li>预装应用在后台持续采集（定位、通讯录、应用列表、使用时长）</li>
+<li>输入法把按键内容上传</li>
+<li>应用安装器在安装过程中做额外动作</li>
+<li>OTA 在未经你同意时把已移除的组件装回来</li>
+<li>应用厂商通过系统无障碍/通知监听读取其它应用内容</li>
+</ul>
+<p class="microhead"><strong>无法解决：</strong></p>
+<ul>
+<li>厂商固件层上报通道。通道不经过应用层权限，该方案无能为力</li>
+<li>运营商侧数据。如基站定位、通话详情等</li>
+<li>已获授权的应用上传的内容（微信等平台聊天记录）</li>
+<li>物理与供应链层植入</li>
+</ul>
+<p>并非绝对安全。</p>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-02">
+<h2 id="section-02"><span class="chapter-index" aria-hidden="true">02</span><span class="chapter-title">准备</span></h2>
+<div class="table-scroll is-wide" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+<th>获取方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shizuku</td>
+<td>免 root 调用系统 API，替代 adb 常驻操作</td>
+<td><a href="https://github.com/RikkaApps/Shizuku" target="_blank" rel="noopener noreferrer">GitHub: RikkaApps/Shizuku</a></td>
+</tr>
+<tr>
+<td>Canta</td>
+<td>图形化冻结/卸载系统应用，走 Shizuku</td>
+<td><a href="https://github.com/samolego/Canta" target="_blank" rel="noopener noreferrer">GitHub: samolego/Canta</a></td>
+</tr>
+<tr>
+<td>InstallerX Revived</td>
+<td>替代厂商安装器</td>
+<td><a href="https://github.com/Peleron/InstallerX-Revived" target="_blank" rel="noopener noreferrer">GitHub: Peleron/InstallerX-Revived</a></td>
+</tr>
+<tr>
+<td>Dhizuku</td>
+<td>申请 Device Owner，管理设备所有者权限</td>
+<td><a href="https://github.com/Rosan-P/dhizuku" target="_blank" rel="noopener noreferrer">GitHub: Rosan-P/dhizuku</a></td>
+</tr>
+<tr>
+<td>更好的输入法</td>
+<td>替代隐私风险输入法</td>
+<td>见第五节</td>
+</tr>
+</tbody>
+</table></div>
+<p>Shizuku可选择借用ADB shell权限而非系统root</p>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-03">
+<h2 id="section-03"><span class="chapter-index" aria-hidden="true">03</span><span class="chapter-title">Shizuku</span></h2>
+<p>国产 ROM 大量系统 API 锁在 <code>shell</code> 权限后。Shizuku 可保留<code>adb shell</code> 权限并转交给授权的第三方应用。</p>
+<h3 id="part-01"><span class="part-no">3.1</span><span class="part-name">启动方式</span></h3>
+<p class="microhead"><strong>无线调试</strong></p>
+<ol>
+<li>设置 → 关于手机 → 连点“版本号”7 次开启开发者选项</li>
+<li>开发者选项 → 无线调试 → 打开</li>
+<li>进入“无线调试” → “使用配对码配对设备”，记下配对码</li>
+<li>打开 Shizuku → “通过无线调试启动”，输入配对码</li>
+</ol>
+<p class="microhead"><strong>电脑 ADB</strong></p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb pair &lt;IP&gt;:&lt;端口&gt;
+adb shell sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh
+</code></pre>
+<p>顾名思义，需要在电脑上安装ADB</p>
+<h3 id="part-02"><span class="part-no">3.2</span><span class="part-name">后续维护</span></h3>
+<ul>
+<li>大部分情况下，设备重启后 Shizuku 需重新启动服务。重复上述步骤即可</li>
+</ul>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-04">
+<h2 id="section-04"><span class="chapter-index" aria-hidden="true">04</span><span class="chapter-title">Canta</span></h2>
+<p>Canta 的图形界面提供了详细的应用标签，若加载失败可开启代理</p>
+<h3 id="part-03"><span class="part-no">4.1</span><span class="part-name">两种操作的区别</span></h3>
+<div class="table-scroll is-wide" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>命令</th>
+<th>效果</th>
+<th>可恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>冻结</strong></td>
+<td><code><span class="code-token">pm</span> <span class="code-token">disable-user</span> <span class="code-token">&lt;包名&gt;</span></code></td>
+<td>应用仍在，但不再启动或接收广播</td>
+<td><code><span class="code-token">pm</span> <span class="code-token">enable</span> <span class="code-token">&lt;包名&gt;</span></code></td>
+</tr>
+<tr>
+<td><strong>用户级卸载</strong></td>
+<td><code><span class="code-token">pm</span> <span class="code-token">uninstall</span> <span class="code-token">--user</span> <span class="code-token">0</span> <span class="code-token">&lt;包名&gt;</span></code></td>
+<td>该用户下看起来未安装，数据清空</td>
+<td><code><span class="code-token">pm</span> <span class="code-token">install-existing</span> <span class="code-token">--user</span> <span class="code-token">0</span> <span class="code-token">&lt;包名&gt;</span></code>（仅系统应用）</td>
+</tr>
+<tr>
+<td><strong>卸载第三方应用</strong></td>
+<td>正常卸载</td>
+<td>就只是正常卸载</td>
+<td>重新安装</td>
+</tr>
+</tbody>
+</table></div>
+<p>冻结适合用于希望保留但目前不希望其运行的组件。用户级卸载适合确定移除但一般办法无法移除的预装应用</p>
+<p><strong>重要：</strong> 对系统预装应用做用户级卸载后APK 仍在系统分区，任何人(包括OTA)执行 <code>pm install-existing</code> 即可恢复，并非永久删除</p>
+<h3 id="part-04"><span class="part-no">4.2</span><span class="part-name">值得考虑</span></h3>
+<p class="microhead"><strong>定位与网络</strong></p>
+<ul>
+<li>系统级定位融合服务与辅助定位，像是 GNSS 增强和网络定位代理之类的</li>
+<li>大量厂商会用独立的定位代理包绕过 Android 的定位开关</li>
+</ul>
+<p class="microhead"><strong>统计分析</strong></p>
+<ul>
+<li>各种 <code>*.analytics</code>、<code>*.onetrack</code>、<code>*.beacon</code> 类包</li>
+<li>使用数据上传似乎一般归在这类</li>
+</ul>
+<p class="microhead"><strong>垃圾广告</strong></p>
+<ul>
+<li>广告 SDK、推荐引擎、内容聚合</li>
+<li>通常命名为 <code>*AdSolution</code>、<code>*recommendation</code>、<code>*yellowpage</code></li>
+</ul>
+<p class="microhead"><strong>云同步</strong></p>
+<ul>
+<li>厂商云服务、剪贴板同步、相册自动备份</li>
+<li>你真的觉得这安全吗</li>
+</ul>
+<h3 id="part-05"><span class="part-no">4.3</span><span class="part-name">注意保留</span></h3>
+<ul>
+<li><strong>Settings / SystemUI / 权限控制中心</strong></li>
+<li><strong>证书安装器、VPN 对话框、媒体选择器</strong></li>
+<li><strong>紧急广播（CellBroadcast）</strong>：地震预警走这个通道</li>
+<li><strong>安全中心 / 权限管理</strong>：部分 ROM 的第三方权限管理依赖此组件</li>
+</ul>
+<h3 id="part-06"><span class="part-no">4.4</span><span class="part-name">tips</span></h3>
+<ol>
+<li>确认不影响日常使用或后果可接受再考虑卸载，有得必有失</li>
+<li>逐项清理，便于排查</li>
+</ol>
+<h3 id="part-07"><span class="part-no">4.5</span><span class="part-name">参考清单</span></h3>
+<p>一份在 HyperOS / Android 16 上可行的用户级卸载清单，可作为起点。其中多数在任何国内定制 ROM 上皆有对应包，但包名前缀也许不同</p>
+<p>注意：</p>
+<ul>
+<li>这是<strong>一种可能的选择</strong>，不是推荐清单。每一项对应的是用户不用这项功能，而非这项功能有害</li>
+<li>清单里多数是系统预装包，<code>pm install-existing</code> 可恢复</li>
+<li>少数预装在产品分区的商店也在其列，同样无需重新下载。只有第三方应用的复原方法为重装 APK ，下文另作区分</li>
+<li>逐个核对后清除，同名包在不同 ROM 版本上承担的功能可能存在差异</li>
+</ul>
+<p class="microhead"><strong>系统与工具</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>包名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">com.android.browser</span></code></td>
+<td>厂商自带浏览器，纯区</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.android.quicksearchbox</span></code></td>
+<td>全局搜索框 你真的需要这个吗</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.android.safetycenter.resources</span></code></td>
+<td>安全中心资源包</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.android.traceur</span></code></td>
+<td>系统跟踪工具 开发调试用，可能被用于审计</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.bsp.catchlog</span></code></td>
+<td>日志抓取服务</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.bugreport</span></code></td>
+<td>用户反馈与日志上报</td>
+</tr>
+</tbody>
+</table></div>
+<p class="microhead"><strong>反诈中心提醒您</strong></p>
+<p>将近期讨论推上风口的相关组件</p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>包名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">com.miui.greenguard</span></code></td>
+<td>未成年人保护与内容管控框架</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.guardprovider</span></code></td>
+<td><strong>小米「系统安全组件」</strong>，含录屏上传检测，见 4.6</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.misightservice</span></code></td>
+<td>行为分析服务</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.xiaomi.security.onetrack</span></code></td>
+<td>安全组件埋点统计</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.mobiletools.systemhelper</span></code></td>
+<td><strong>联通设备管理代理</strong>，见 4.6</td>
+</tr>
+</tbody>
+</table></div>
+<p class="microhead"><strong>云服务</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>包名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">com.miui.cloudservice</span></code></td>
+<td>小米云服务</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.micloudsync</span></code></td>
+<td>云同步</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.xiaomi.otrpbroker</span></code></td>
+<td>OTP 短信中转</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.xiaomi.xmsfkeeper</span></code></td>
+<td>推送框架守护</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.xiaomi.metoknlp</span></code></td>
+<td>网络定位辅助</td>
+</tr>
+</tbody>
+</table></div>
+<p class="microhead"><strong>广告</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>包名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">com.miui.systemAdSolution</span></code></td>
+<td>系统广告 SDK</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.yellowpage</span></code></td>
+<td>生活黄页与推荐</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.thirdappassistant</span></code></td>
+<td>第三方应用推荐</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.xiaomi.aireco</span></code></td>
+<td>内容推荐引擎</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.personalassistant</span></code></td>
+<td>负一屏与个人助理</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.hybrid</span></code></td>
+<td>快应用运行时</td>
+</tr>
+</tbody>
+</table></div>
+<p class="microhead"><strong>定位</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>包名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">com.xiaomi.location.fused</span></code></td>
+<td>定位融合服务</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.xiaomi.gnss.polaris</span></code></td>
+<td>GNSS 增强、星历下载</td>
+</tr>
+</tbody>
+</table></div>
+<p class="microhead"><strong>AI 助手</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>包名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">com.xiaomi.aiasst.service</span></code></td>
+<td>语音助手服务</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.xiaomi.aiasst.vision</span></code></td>
+<td>视觉识别</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.xiaomi.aicr</span></code></td>
+<td>智能场景识别</td>
+</tr>
+</tbody>
+</table></div>
+<p class="microhead"><strong>诊断与遥测</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>包名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">com.miui.daemon</span></code></td>
+<td>后台守护进程</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.uireporter</span></code></td>
+<td>UI 事件上报</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.wmsvc</span></code></td>
+<td>系统服务桥</td>
+</tr>
+</tbody>
+</table></div>
+<p class="microhead"><strong>内容与输入</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>包名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">com.miui.contentcatcher</span></code></td>
+<td>内容抓取</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.contentextension</span></code></td>
+<td>内容扩展服务</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.phrase</span></code></td>
+<td>常用短语，云联想相关</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.miui.securityinputmethod</span></code></td>
+<td>安全输入法</td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.sohu.inputmethod.sogou.xiaomi</span></code></td>
+<td>搜狗定制输入法</td>
+</tr>
+</tbody>
+</table></div>
+<p class="microhead"><strong>预装在产品分区的商店</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>包名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">com.miui.themestore</span></code></td>
+<td>主题商店，位于 <code><span class="code-token">/product/data-app/</span></code></td>
+</tr>
+<tr>
+<td><code><span class="code-token">com.xiaomi.market</span></code></td>
+<td>小米应用商店，位于 <code><span class="code-token">/product/app/</span></code></td>
+</tr>
+</tbody>
+</table></div>
+<p>APK 在主分区，执行<code>pm install-existing</code> 即可恢复，不必重新下载。是否卸载取决于对应功能的使用与否</p>
+<p>如希望于多个用户空间内保持一致（例如主账户与工作资料、安全空间），对每个用户分别执行一次：</p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell pm uninstall --user 0 &lt;包名&gt;
+adb shell pm uninstall --user &lt;编号&gt; &lt;包名&gt;
+</code></pre>
+<p>首先确认目标用户里该包状态为 <code>installed=true</code>，不要对已为 <code>false</code> 的包重复操作</p>
+<p>多用户空间的取舍值得思考。全量同步会让所有用户空间看起来一字不差，但这未必是好事。
+电幕前留点东西反而更自然。把商店或输入法保留，是没有成本且明智的选择</p>
+
+<h3 id="part-08"><span class="part-no">4.6</span><span class="part-name">特殊组件单独说明</span></h3>
+<p>值得单独列出来。</p>
+<p>这两个包在不同品牌、不同 ROM 版本上的文件名和位置并不统一，下面的包名是小米国行 HyperOS 上的实测结果</p>
+<h3 id="part-09">com.mobiletools.systemhelper —— 联通设备管理代理</h3>
+<p><strong>用途</strong> 文件位于 <code>/system/priv-app/SystemHelper</code>，但 <code>isMiuiPreinstall=false</code>——它不属于 MIUI 自己的预装体系，而是运营商通过终端厂商定制链路预置进来的。入口类是 <code>DMApplication</code>（Device Management，设备管理），服务的 action 为 <code>com.mobiletools.systemhelper.service.IRegisterHelperService</code>。最广为人知的</p>
+<p class="microhead"><strong>用途：</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>权限</th>
+<th>对应能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">QUERY_ALL_PACKAGES</span></code></td>
+<td>枚举全部已安装应用</td>
+</tr>
+<tr>
+<td><code><span class="code-token">PACKAGE_USAGE_STATS</span></code></td>
+<td>各应用使用时长</td>
+</tr>
+<tr>
+<td><code><span class="code-token">READ_PHONE_STATE</span></code>、<code><span class="code-token">READ_PRIVILEGED_PHONE_STATE</span></code></td>
+<td>IMEI、IMSI、ICCID</td>
+</tr>
+<tr>
+<td><code><span class="code-token">ACCESS_FINE_LOCATION</span></code>、<code><span class="code-token">ACCESS_BACKGROUND_LOCATION</span></code></td>
+<td>常驻定位</td>
+</tr>
+<tr>
+<td><code><span class="code-token">INTERNET</span></code>、<code><span class="code-token">CHANGE_WIFI_STATE</span></code>、<code><span class="code-token">ACCESS_NETWORK_STATE</span></code></td>
+<td>上报与网络状态判断</td>
+</tr>
+<tr>
+<td><code><span class="code-token">READ_EXTERNAL_STORAGE</span></code></td>
+<td>外部存储</td>
+</tr>
+</tbody>
+</table></div>
+<p>接收一侧同样对上， <code>SIMStateReceiver</code>（监听 <code>SIM_STATE_CHANGED</code>，换卡触发）、<code>ConnectStateReceiver</code>（<code>CONNECTIVITY_CHANGE</code>）、<code>OnBootReceiver</code>（优先级 999 ）。</p>
+<p><strong>已经公开的行为记录。</strong> 2026 年 10 月至 11 月间，有开发者在其小米设备上提取并拆解了该组件，记录到的行为是：统计过去 24 小时内使用过的应用、枚举已安装应用，把每个应用的使用时长与流量与设备的 IMEI、IMSI、ICCID 关联后上报。上报地址属于运营商的设备管理平台，明文 HTTP。该组件在插入非本运营商的 SIM 卡时同样会注册。</p>
+<p>另外，在部分厂商的系统属性中能找到对它的直接引用。例如某款手机上存在 <code>ro.vivo.unicom.dm.name = com.mobiletools.systemhelper</code>，属性名的含义就是“指定本机的联通设备管理应用”</p>
+<p><strong>要注意的是</strong>：以上行为来自第三方拆解，属于外部资料而非厂商披露。本文记录的方式是：此设备上确实存在该包，其权限与接收器构成与上述记录一致。读者在自己的设备上判断时，建议以权限和组件构成为准，而不是仅凭包名</p>
+<h3 id="part-10">com.miui.guardprovider —— 小米「系统安全组件」</h3>
+<p><strong>身份。</strong> 文件在 <code>/product/app/MIUIGuardProvider</code>，<code>flags=[SYSTEM HAS_CODE ALLOW_CLEAR_USER_DATA LARGE_HEAP]</code>，设备上它显示为系统安全组件</p>
+<p><strong>已经公开的行为记录。</strong> 同一批拆解记录中提到，这个组件包含屏幕录制采集：以 720×1280、24 fps 录制约 3 秒，转为 Base64 后加密上传至云端检测，未命中则删除该片段、延时 2 秒后继续下一段，命中则保留片段并提示</p>
+<p>需要区分清楚：<strong>录屏隶属于此组件，与上报不同</strong>。前者采集屏幕内容，后者采集应用清单，二者来自不同的包与服务端</p>
+<p>同样地，这是第三方拆解的结果，本文不重复其结论，仅记录两件客观事实：这个包在设备上存在，它是构建产物中明确标记为系统级、且被授予 <code>READ_PHONE_STATE</code> 的组件</p>
+<h3 id="part-11">处理方式</h3>
+<p>两者都可以用同一条命令处理，不需要 root</p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell pm uninstall --user 0 com.mobiletools.systemhelper
+adb shell pm uninstall --user 0 com.miui.guardprovider
+</code></pre>
+<p><code>pm uninstall --user 0</code> 会清空该用户下的数据目录 <code>ceDataInode</code> 。如果希望保留数据目录，加 <code>-k</code> ，日常使用中保留数据没有意义，通常不建议</p>
+<p>验证：</p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell dumpsys package com.mobiletools.systemhelper | grep -E &quot;User 0:|installed=&quot;
+</code></pre>
+<p>应当看到 <code>installed=false</code>、<code>ceDataInode=-1</code>。</p>
+<p class="microhead"><strong>限制：</strong></p>
+<ol>
+<li>APK 仍在系统分区，恢复出厂设置或部分 OTA 即可恢复。安全起见，需要同时处理系统更新（见第八节）</li>
+<li>卸载只覆盖执行过命令的用户，设备上的其它用户空间需要分别执行</li>
+<li>这不是唯一通道，系统里常有其它具备类似权限的组件，努力缩小泄露面吧</li>
+<li>最有实际效果的做法仍然是将隐私应用与日常应用分散在不同设备</li>
+</ol>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-05">
+<h2 id="section-05"><span class="chapter-index" aria-hidden="true">05</span><span class="chapter-title">输入法</span></h2>
+<p>输入法能看到你输入的<strong>所有内容</strong>，包括密码框以外的搜索词、聊天内容、地址、账号，云端联想意味着这些内容离开设备</p>
+<h3 id="part-12"><span class="part-no">5.1</span><span class="part-name">判断标准</span></h3>
+<ul>
+<li>是否有联网权限。纯本地输入法完全可以不要 <code>INTERNET</code> 权限</li>
+<li>是否默认开启云联想、云同步、用户词库上传</li>
+<li>是否有语音输入且默认走云端</li>
+<li>开源、代码可查</li>
+</ul>
+<h3 id="part-13"><span class="part-no">5.2</span><span class="part-name">可选方案</span></h3>
+<div class="table-scroll is-wide" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入法</th>
+<th>特点</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gboard</td>
+<td>功能完整，隐私条款相对明确</td>
+<td>需在设置里关闭分享使用统计和改善输入法</td>
+</tr>
+<tr>
+<td>HeliBoard</td>
+<td>开源，基于 AOSP 键盘延伸</td>
+<td>中文字库需自行导入，说实话体验一般</td>
+</tr>
+<tr>
+<td>Fcitx5 for Android</td>
+<td>开源，Rime 引擎</td>
+<td>可完全离线，中文体验取决于导入的方案</td>
+</tr>
+<tr>
+<td>同文输入法（Trime）</td>
+<td>开源，Rime 引擎</td>
+<td>学习成本高，配置得自己写</td>
+</tr>
+<tr>
+<td>Simple Keyboard</td>
+<td>极简，无联想无联网</td>
+<td>仅英文，可作为密码输入时的临时键盘</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="part-14"><span class="part-no">5.3</span><span class="part-name">设置要点</span></h3>
+<p>仍需在系统里确认</p>
+<pre class="code-block" data-language="text" tabindex="0"><code class="language-text">设置 → 系统 → 语言与输入法 → 输入法管理
+</code></pre>
+<ul>
+<li>只保留一个默认输入法</li>
+<li>关闭 允许输入法访问联系人</li>
+<li>关闭 使用云服务</li>
+<li>关闭所有 改善输入法体验 类选项</li>
+</ul>
+<h3 id="part-15"><span class="part-no">5.4</span><span class="part-name">如果必须用厂商输入法</span></h3>
+<p>至少</p>
+<ul>
+<li>撤销联网权限</li>
+<li>关闭云联想、云同步、用户词库上传</li>
+<li>关闭语音输入，或改为离线语音包</li>
+</ul>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-06">
+<h2 id="section-06"><span class="chapter-index" aria-hidden="true">06</span><span class="chapter-title">InstallerX</span></h2>
+<p>国产 ROM 的包安装器会在安装时插入广告、推荐、甚至喜闻乐见的安全检测环节，且“可能”把安装信息上报。InstallerX 用 Shizuku 或设备所有者权限直接调用系统安装 API，绕过检测环节</p>
+<h3 id="part-16"><span class="part-no">6.1</span><span class="part-name">部署</span></h3>
+<ol>
+<li>安装 InstallerX Revived（需支持 ABI 为 arm64-v8a）</li>
+<li>授予相应的权限</li>
+<li>在应用内选择工作模式：
+   - <strong>Shizuku 模式</strong>：普通应用，权限来自 Shizuku
+   - <strong>Dhizuku 模式</strong>：设备所有者模式，权限更高，可以卸载/安装系统应用</li>
+<li>设为默认安装器。一般会弹出打开方式，勾选 始终</li>
+</ol>
+<h3 id="part-17"><span class="part-no">6.2</span><span class="part-name">注意事项</span></h3>
+<ul>
+<li>设为默认后，打开 APK 会走 InstallerX。若某次安装失败可断网临时改回系统安装器</li>
+<li>慎用一切高权限</li>
+<li>安装时若提示未知来源，在系统设置里授予 InstallerX 对应权限即可</li>
+</ul>
+<h3 id="part-18"><span class="part-no">6.3</span><span class="part-name">btw</span></h3>
+<p>厂商安装器的“安全检测”会读取 APK 内容并可能上传。更换后安装行为数据不再经过厂商服务端</p>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-07">
+<h2 id="section-07"><span class="chapter-index" aria-hidden="true">07</span><span class="chapter-title">Dhizuku</span></h2>
+<p>Dhizuku ，可使应用获得 <code>Device Owner</code>（设备所有者）身份。此身份在 Android 体系里权限极高，可：</p>
+<ul>
+<li>静默安装/卸载应用</li>
+<li>管理设备策略（禁用摄像头、强制密码策略）</li>
+<li>控制设备管理 API</li>
+<li>忘了</li>
+</ul>
+<h3 id="part-19"><span class="part-no">7.1</span><span class="part-name">风险</span></h3>
+<p>这是本节最需要谨慎的部分。</p>
+<ul>
+<li><code>Device Owner</code> 一旦设定，<strong>普通方式无法取消</strong>。取消需要 <code>adb shell dpm remove-active-admin</code>，且部分 ROM 会在恢复出厂前拒绝</li>
+<li>授予后，获得该身份的<strong>应用本身</strong>就成了这台设备的管理者。选择哪个应用获得这个身份，比操作本身更重要</li>
+<li><strong>避免使用闭源应用申请此权限</strong></li>
+</ul>
+<h3 id="part-20"><span class="part-no">7.2</span><span class="part-name">建议</span></h3>
+<ul>
+<li>只在确有需要时使用</li>
+<li>给开源项目</li>
+<li>用完后移除：</li>
+</ul>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell dpm remove-active-admin com.rosan.dhizuku/.server.DhizukuDAReceiver
+</code></pre>
+<ul>
+<li>不使用时关闭 Dhizuku 的守护服务</li>
+</ul>
+<h3 id="part-21"><span class="part-no">7.3</span><span class="part-name">与 Shizuku 的分工</span></h3>
+<div class="table-scroll is-wide" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Shizuku</th>
+<th>Dhizuku</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>权限来源</td>
+<td>ADB shell</td>
+<td>Device Owner</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>设备重启后需重启服务</td>
+<td>设定后长期有效</td>
+</tr>
+<tr>
+<td>能力</td>
+<td>系统 API、包管理、appops</td>
+<td>设备策略、静默安装、系统应用管理</td>
+</tr>
+<tr>
+<td>风险</td>
+<td>中</td>
+<td><strong>高</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>日常操作使用 Shizuku 即可</p>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-08">
+<h2 id="section-08"><span class="chapter-index" aria-hidden="true">08</span><span class="chapter-title">OTA</span></h2>
+<p>不被悄无声息的更新。</p>
+<h3 id="part-22"><span class="part-no">8.1</span><span class="part-name">为什么</span></h3>
+<p>系统 OTA 可能：</p>
+<ul>
+<li>将用户级卸载的系统应用恢复安装（<code>install-existing</code>）</li>
+<li>重置用户设置</li>
+<li>引入新的采集组件</li>
+<li>在 A/B 机型上静默写入备用分区，重启后生效</li>
+</ul>
+<h3 id="part-23"><span class="part-no">8.2</span><span class="part-name">操作</span></h3>
+<ul>
+<li>关闭自动更新</li>
+<li>创建系统更新下载文件的同名文件以占位</li>
+</ul>
+<h3 id="part-24"><span class="part-no">8.3</span><span class="part-name">代价</span></h3>
+<p>冻结系统更新后 <strong>收不到安全补丁</strong>，看着办吧。如果使用场景对漏洞补丁敏感，建议保留手动更新能力，并在更新前备份当前精简列表</p>
+<h3 id="part-25"><span class="part-no">8.4</span><span class="part-name">更新前</span></h3>
+<p>决定更新时</p>
+<ol>
+<li>手动记录卸载清单</li>
+<li>更新完成后逐条核对</li>
+<li>检查是否有此前不存在的厂商组件</li>
+</ol>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-09">
+<h2 id="section-09"><span class="chapter-index" aria-hidden="true">09</span><span class="chapter-title">值得处理</span></h2>
+<h3 id="part-26"><span class="part-no">9.1</span><span class="part-name">应用权限</span></h3>
+<ul>
+<li>定位： 仅使用期间 ，关闭后台定位</li>
+<li>麦克风/摄像头： 每次询问</li>
+<li>通讯录/短信/通话记录：绝大多数应用不需要</li>
+<li>通知读取权限：高价值权限，按需取用</li>
+</ul>
+<h3 id="part-27"><span class="part-no">9.2</span><span class="part-name">无障碍服务</span></h3>
+<p>无障碍权限<strong>极其危险</strong>，这也是为什么小米会恶心你十秒钟的原因</p>
+<p>只保留输入法（若其需要）与必要的自动化工具</p>
+<h3 id="part-28"><span class="part-no">9.3</span><span class="part-name">网络层面</span></h3>
+<ul>
+<li>统一走代理</li>
+<li>对不需要联网的应用在系统或防火墙层断网</li>
+<li>部分 ROM 允许在“数据使用”里逐应用限制后台流量，更可靠</li>
+</ul>
+<p><em>网络这一层的做法单独写在第十节，它是全文里最不容易被上游改动绕过的一环</em></p>
+<h3 id="part-29"><span class="part-no">9.4</span><span class="part-name">开发者选项</span></h3>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell settings get global adb_enabled
+</code></pre>
+<p>不用 adb 时建议关闭，避免 USB 接口暴露调试能力</p>
+<h3 id="part-30"><span class="part-no">9.5</span><span class="part-name">广告标识符</span></h3>
+<p>Android 10 以上可以重置或关闭广告 ID</p>
+<pre class="code-block" data-language="text" tabindex="0"><code class="language-text">设置 → 隐私 → 广告 → 删除广告 ID
+</code></pre>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-10">
+<h2 id="section-10"><span class="chapter-index" aria-hidden="true">10</span><span class="chapter-title">网络层</span></h2>
+<p>此前的做法都作用在应用层，现在该看看网络层了</p>
+<p>它不与任何具体组件绑定，上报域名不变即可长期生效</p>
+<h3 id="part-31"><span class="part-no">10.1</span><span class="part-name">能与不能</span></h3>
+<p class="microhead"><strong>能：</strong></p>
+<ul>
+<li>按域名或 IP 丢弃出站请求，生效范围包括系统进程</li>
+<li>记录被丢弃的请求，可审计</li>
+<li>上游更换组件后仍然有效</li>
+</ul>
+<p class="microhead"><strong>不能：</strong></p>
+<ul>
+<li>拦截直接使用 IP 地址的请求（排除了网段除外）</li>
+<li>拦截 VPN 隧道内部建立的通道</li>
+<li>不改变设备本地已有的数据</li>
+<li>移动网络下用户态 VPN 的接管并不总是完整的，见 10.5</li>
+</ul>
+<p>这一层定位为 <strong>增加成本</strong>，不是制造不可能的障碍。它让把东西送出去这件事变得需要额外工作</p>
+<h3 id="part-32"><span class="part-no">10.2</span><span class="part-name">两条部署方式的取舍</span></h3>
+<p>Android 二选一</p>
+<div class="table-scroll is-wide" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>用户态 VPN（Clash / sing-box 等）</th>
+<th>系统 hosts 文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是否需要 root</td>
+<td>否</td>
+<td><strong>是</strong></td>
+</tr>
+<tr>
+<td>生效范围</td>
+<td>绝大多数应用（少数可绕开）</td>
+<td>全系统，含原生代码</td>
+</tr>
+<tr>
+<td>是否可被应用察觉</td>
+<td>是（<code><span class="code-token">isVpnActive</span></code>）</td>
+<td>否</td>
+</tr>
+<tr>
+<td>是否留下日志</td>
+<td>可审计</td>
+<td>静默丢弃</td>
+</tr>
+<tr>
+<td>配置复杂度</td>
+<td>中</td>
+<td>低</td>
+</tr>
+<tr>
+<td>能否做 IP 段和规则匹配</td>
+<td>是</td>
+<td>仅可逐个域名</td>
+</tr>
+<tr>
+<td>移动网络上是否可靠</td>
+<td>视实现与 ROM 而定</td>
+<td>是</td>
+</tr>
+</tbody>
+</table></div>
+<p>若没有 root 只有用户态 VPN 这一条路</p>
+<ul>
+<li><strong>应用能检测到 VPN 是否开启。</strong> 有些应用会因此拒绝工作或改变行为</li>
+<li><strong>同一时间只能有一个 VPN 应用。</strong> 如果已经在用别的代理工具，需合并或者改用分应用代理</li>
+<li><strong>系统级 VPN 需要用户手动确认</strong> 首次启用时有系统弹窗</li>
+</ul>
+<p>如果设备有 root，hosts 更彻底，但解决不了 IP 直连且不留日志。两者并不互斥，同时用最好</p>
+<h3 id="part-33"><span class="part-no">10.3</span><span class="part-name">需要拦的目标</span></h3>
+<p>以下是公开资料中出现过的采集端点，按来源分组。这一部分需要强调来源：它们来自第三方拆解与公开讨论，不是厂商文档，域名可能调整</p>
+<p class="microhead"><strong>运营商设备管理平台</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>域名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">dm.wo.com.cn</span></code></td>
+<td>联通 DM 平台，SystemHelper 的上报目的地</td>
+</tr>
+</tbody>
+</table></div>
+<p>这一条在公开拆解记录中有明确出处,运营商 DM 平台的域名通常遵循类似的命名规则，可以按后缀匹配整组</p>
+<pre class="code-block" data-language="text" tabindex="0"><code class="language-text">DOMAIN-SUFFIX,wo.com.cn,REJECT
+</code></pre>
+<p class="microhead"><strong>小米反诈与安全</strong></p>
+<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th>域名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><span class="code-token">fraud-detection.engine.miui.com</span></code></td>
+<td>反诈引擎</td>
+</tr>
+<tr>
+<td><code><span class="code-token">flash.sec.miui.com</span></code></td>
+<td>安全组件上报</td>
+</tr>
+</tbody>
+</table></div>
+<p>这两个域名出现在同一批公开讨论中。小米的域名分布很广，逐个列举不可行，更实际的做法是按后缀处理</p>
+<p class="microhead"><strong>按后缀拦截的做法</strong></p>
+<pre class="code-block" data-language="text" tabindex="0"><code class="language-text">DOMAIN-SUFFIX,miui.com,REJECT
+DOMAIN-SUFFIX,xiaomi.com,REJECT
+DOMAIN-SUFFIX,mi.com,REJECT
+DOMAIN-SUFFIX,wo.com.cn,REJECT
+</code></pre>
+<p><strong>不要直接照抄这四条</strong> 三个小米域名覆盖了云服务、账号、主题、应用商店、系统更新、推送在内的一切。设备会失去大部分在线功能，系统界面会一直加载。正确做法是</p>
+<ol>
+<li>添加明确需拦截的条目，开日志观察一周</li>
+<li>审计被反复连接的域名</li>
+<li>逐个判断</li>
+</ol>
+<h3 id="part-34"><span class="part-no">10.4</span><span class="part-name">Clash Meta 的写法</span></h3>
+<p>Mihomo（Clash Meta）的规则从上往下匹配，第一条命中的生效。所以：</p>
+<ol>
+<li><strong>放行必须保留的</strong></li>
+<li><strong>拦截采集端点</strong></li>
+<li><strong>走默认策略</strong></li>
+</ol>
+<p>一个最小可用的规则集：</p>
+<pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">rules:
+  # 1. 明确放行（按需补充）
+  - DOMAIN-SUFFIX,xiaomi.com,DIRECT
+  - DOMAIN-SUFFIX,miui.com,DIRECT
+
+  # 2. 要拦截的采集端点，必须放在放行规则之前
+  - DOMAIN,dm.wo.com.cn,REJECT
+  - DOMAIN-SUFFIX,wo.com.cn,REJECT
+  - DOMAIN,fraud-detection.engine.miui.com,REJECT
+  - DOMAIN,flash.sec.miui.com,REJECT
+
+  # 3. 默认
+  - MATCH,DIRECT
+</code></pre>
+<p>有趣的是，第 2 组在第 1 组之后，而 <code>flash.sec.miui.com</code> 的父域是 <code>miui.com</code>，组 1 的 <code>DOMAIN-SUFFIX,miui.com</code> 会先命中。<strong>拦截规则要放在放行规则前面</strong>，但拦截规则要写得足够具体。正确顺序：</p>
+<pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">rules:
+  # 1. 只拦具体域名
+  - DOMAIN,dm.wo.com.cn,REJECT
+  - DOMAIN,fraud-detection.engine.miui.com,REJECT
+  - DOMAIN,flash.sec.miui.com,REJECT
+
+  # 2. 放行其余小米域名
+  - DOMAIN-SUFFIX,miui.com,DIRECT
+  - DOMAIN-SUFFIX,xiaomi.com,DIRECT
+
+  # 3. 默认
+  - MATCH,DIRECT
+</code></pre>
+<p><code>REJECT</code> 会直接断开连接（TCP 发 RST，UDP 丢弃），比 <code>REJECT-DROP</code> 更快给出失败。如果某些组件在收到 RST 后会反复重试，改用 <code>REJECT-DROP</code> 反而能减少无谓的流量</p>
+<p class="microhead"><strong>日志：</strong></p>
+<pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">log-level: info
+</code></pre>
+<p>在 Mihomo 的界面或日志页看 <code>REJECT</code> 条目。细节转 <code>debug</code>，代价是日志量极大</p>
+<p><strong>分应用处理</strong> Mihomo 支持按应用（包名）决定是否接管，把需要联网的应用放进去，其余不接管，对系统界面影响最小</p>
+<h3 id="part-35"><span class="part-no">10.5</span><span class="part-name">移动网络下的注意事项</span></h3>
+<p>这一部分和 WiFi 表现不同，容易被忽略。</p>
+<p>在使用移动数据时，不少 ROM 会对用户态 VPN 做额外处理。表现为：</p>
+<ul>
+<li>VPN 显示已连接，但个别系统进程的流量仍然不经过</li>
+<li>切换网络（WiFi ↔ 移动数据）后需要重新建连，期间有短暂的上报窗口</li>
+<li>部分 ROM 的“智能网络切换”会临时改变路由</li>
+</ul>
+<p><strong>排查方法</strong>：在 VPN 开启状态下，用 <code>adb shell</code> 检查是否存在 tun 接口</p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell ip -o link show | grep -E &quot;tun|utun&quot;
+</code></pre>
+<p>有输出说明隧道已建立。没有则说明 VPN 应用没有真正接管流量</p>
+<p>另外，系统级的 VPN 和“按应用代理”是两种模式。后者依赖应用主动配合，想覆盖系统进程只能用前者</p>
+<h3 id="part-36"><span class="part-no">10.6</span><span class="part-name">如何验证拦截生效</span></h3>
+<p>验证。</p>
+<p class="microhead"><strong>一、日志</strong></p>
+<p>在 Mihomo 的日志里搜目标域名，确认出现 <code>REJECT</code> 而不是 <code>DIRECT</code></p>
+<p class="microhead"><strong>二、 ADB 主动发起请求</strong></p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell &quot;ping -c 1 dm.wo.com.cn&quot;
+</code></pre>
+<p>在 REJECT 规则下，DNS 解析或连接会失败。仍然成功意味着规则并未生效</p>
+<p class="microhead"><strong>三、隧道是否存在</strong></p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell ip -o link show | grep tun
+</code></pre>
+<p>没有 tun 接口玩个蛋</p>
+<h3 id="part-37"><span class="part-no">10.7</span><span class="part-name">关系</span></h3>
+<p>两者解决的是不同问题</p>
+<ul>
+<li><strong>删组件</strong>解决进程运行，但代价是功能损失且无法覆盖系统核心组件</li>
+<li><strong>拦网络</strong>解决网络上报。覆盖范围更广但依赖规则，且需要定期从日志维护</li>
+</ul>
+<p><strong>两者叠加</strong> </p>
+<p>具体的先后顺序</p>
+<ol>
+<li>处理掉 4.6 节的采集组件</li>
+<li>加上明确已知的采集域名</li>
+<li>观察并补充规则</li>
+<li>对于不可避免的泄露，考虑是否接受</li>
+</ol>
+<h3 id="part-38"><span class="part-no">10.8</span><span class="part-name">抄作业</span></h3>
+<p>作为起点。保留小米云服务与推送</p>
+<pre class="code-block" data-language="yaml" tabindex="0"><code class="language-yaml">rules:
+  # 采集端点
+  - DOMAIN,dm.wo.com.cn,REJECT
+  - DOMAIN-SUFFIX,wo.com.cn,REJECT
+  - DOMAIN,fraud-detection.engine.miui.com,REJECT
+  - DOMAIN,flash.sec.miui.com,REJECT
+
+  # 其余小米域名放行
+  - DOMAIN-SUFFIX,miui.com,DIRECT
+  - DOMAIN-SUFFIX,xiaomi.com,DIRECT
+  - DOMAIN-SUFFIX,mi.com,DIRECT
+
+  - MATCH,DIRECT
+</code></pre>
+<p>替换掉 <code>MATCH,DIRECT</code> 可接入自己的策略组。如日常用途是分流翻墙，把默认策略换成分组名即可，拦截规则保持不动</p>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-11">
+<h2 id="section-11"><span class="chapter-index" aria-hidden="true">11</span><span class="chapter-title">一套可执行的顺序</span></h2>
+<ol>
+<li><strong>开启开发者选项 → Shizuku → 启动服务</strong></li>
+<li><strong>Canta</strong></li>
+<li><strong>优先处理 4.6 节的两个采集组件</strong></li>
+<li><strong>换输入法</strong> <em>优先选无联网权限的开源方案</em></li>
+<li><strong>装 InstallerX 并设为默认安装器</strong></li>
+<li><strong>逐批冻结厂商组件</strong> <em>每批不超过 5 个，观察一周</em></li>
+<li><strong>配置网络层规则并开日志</strong> <em>从第十节开始</em></li>
+<li><strong>冻结系统更新</strong> <em>记录当前版本号</em></li>
+<li><strong>Dhizuku</strong> <em>注意仅授权开源项目</em></li>
+</ol>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-12">
+<h2 id="section-12"><span class="chapter-index" aria-hidden="true">12</span><span class="chapter-title">回滚</span></h2>
+<p>每条操作都有对应的回滚方式，建议在开始前保存</p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash"># 查看某个包的状态
+adb shell dumpsys package &lt;包名&gt; | grep -E &quot;User 0:|enabled=|installed=&quot;
+
+# 恢复冻结
+adb shell pm enable &lt;包名&gt;
+
+# 恢复用户级卸载（仅系统应用）
+adb shell pm install-existing --user 0 &lt;包名&gt;
+
+# 移除设备所有者
+adb shell dpm remove-active-admin com.rosan.dhizuku/.server.DhizukuDAReceiver
+
+# 恢复系统更新
+adb shell pm enable com.android.updater
+</code></pre>
+</section>
+
+<section class="note-chapter" aria-labelledby="section-13">
+<h2 id="section-13"><span class="chapter-index" aria-hidden="true">13</span><span class="chapter-title">结语</span></h2>
+<p><strong>把决定权从默认开启改成默认关闭，需要时再打开。</strong></p>
+<p>它不是隐私的终点。但对绝大多数日常使用场景来说，这些步骤明显减少被采集面，且代价是可以承受的</p>
+<p>如果你的威胁模型更严格（例如考虑的是有组织的定向关注），那么用户层加固的作用有限，应当考虑购买 Pixel 或 GrapheneOS 一类的设备，抱歉不在本文范围内</p>
+
+<p><em>命令基于 Android 16 / HyperOS 实测环境编写。不同 ROM 的包名与组件路径有差异，操作前使用 <code>dumpsys package</code> 确认</em></p>
+</section>
+
+          <div class="article-end">
+            <div><span class="label">END OF NOTE</span><p>以上为笔记全文。技术步骤与风险提示均来自原始 README，本站仅作阅读排版。</p></div>
+            <a class="btn btn-primary" href="index.html">返回项目主页 <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <a class="footer-brand" href="index.html" aria-label="返回首页">
+        <img class="brand-sigil" src="favicon.png" alt="" width="36" height="36">
+      </a>
+      <p class="footer-note">公开资料 · 技术说明</p>
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="index.html#overview">项目概要</a>
+        <a href="index.html#scope">适用边界</a>
+        <a href="notes.html">实践笔记</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 · 仅供查阅与核验</p>
+      <p class="credit">界面图标来源：<a href="https://limbuscompany.wiki.gg/wiki/Category:Icon_Images" target="_blank" rel="noopener noreferrer">Limbus Company Wiki · Category:Icon Images</a>。相关权利归原权利人所有。</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
