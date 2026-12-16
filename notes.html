@@ -56,19 +56,20 @@
             <p class="reader-lede enter enter-3"><strong>不要求 root、不要求刷机。</strong>需要 Windows 系统电脑，或于 Wi-Fi 环境中启用无线调试并输入配对码。</p>
             <aside class="caution-ribbon enter enter-3" aria-label="使用提醒"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.3 21 19.1H3L12 3.3Z"/><path d="M12 9.1v4.7"/><circle cx="12" cy="16.4" r=".85" fill="currentColor" stroke="none"/></svg><span>注意：使用 Canta 时应谨慎处理标记为 UNSAFE 的组件，可能导致重启异常。</span></aside>
           </div>
-          <aside class="field-note reader-note enter enter-3" aria-label="笔记结语摘录">
-            <div class="field-note-head"><span class="label">本页结论</span><span class="en">THE TAKEAWAY</span></div>
-            <blockquote>
-              <p>把决定权从默认开启<br>改成默认关闭，<br>需要时再打开。</p>
-              <footer>——《Android 隐私实践笔记》结语</footer>
-            </blockquote>
+          <aside class="field-note reader-note enter enter-3 tool-note" aria-label="笔记提到的工具链接一览">
+            <div class="field-note-head"><span class="label">工具索引</span><span class="en">TOOL LINKS / 04</span></div>
+            <ol class="tool-index">
+              <li><a href="https://github.com/RikkaApps/Shizuku" target="_blank" rel="noopener noreferrer" aria-label="Shizuku，免 root 调用系统 API（GitHub，新窗口打开）"><span class="tool-title"><span>Shizuku</span><span class="arrow" aria-hidden="true">↗</span></span><span class="tool-desc">免 root 调用系统 API</span></a></li><li><a href="https://github.com/samolego/Canta" target="_blank" rel="noopener noreferrer" aria-label="Canta，冻结、清理预装应用的图形界面（GitHub，新窗口打开）"><span class="tool-title"><span>Canta</span><span class="arrow" aria-hidden="true">↗</span></span><span class="tool-desc">冻结、清理预装应用的图形界面</span></a></li><li><a href="https://github.com/wxxsfxyzm/InstallerX-Revived" target="_blank" rel="noopener noreferrer" aria-label="InstallerX Revived，替代厂商安装器的安装界面（GitHub，新窗口打开）"><span class="tool-title"><span>InstallerX Revived</span><span class="arrow" aria-hidden="true">↗</span></span><span class="tool-desc">替代厂商安装器的安装界面</span></a></li><li><a href="https://github.com/iamr0s/Dhizuku" target="_blank" rel="noopener noreferrer" aria-label="Dhizuku，以 Device Owner 身份管理设备（GitHub，新窗口打开）"><span class="tool-title"><span>Dhizuku</span><span class="arrow" aria-hidden="true">↗</span></span><span class="tool-desc">以 Device Owner 身份管理设备</span></a></li>
+            </ol>
+            <p class="tool-note-foot"><span>项目原文提到的工具</span><span>官方仓库 · 新窗口打开</span></p>
           </aside>
         </div>
         <div class="reader-meta" aria-label="笔记信息">
           <span class="meta-item">13 个章节</span>
           <span class="meta-item">38 个小节</span>
           <span class="meta-item">18 处代码</span>
-          <span class="meta-item">约 1.06 万字</span>
+          <span class="meta-item">约 1.19 万字</span>
+          <span class="meta-item meta-asof"><time datetime="2026-12-16">资料核对 2026-12-16</time></span>
         </div>
       </div>
     </header>
@@ -84,7 +85,7 @@
 <li><a href="#section-03"><span class="toc-num">03</span><span>Shizuku</span></a></li>
 <li><a href="#section-04"><span class="toc-num">04</span><span>Canta</span></a></li>
 <li><a href="#section-05"><span class="toc-num">05</span><span>输入法</span></a></li>
-<li><a href="#section-06"><span class="toc-num">06</span><span>InstallerX</span></a></li>
+<li><a href="#section-06"><span class="toc-num">06</span><span>InstallerX Revived</span></a></li>
 <li><a href="#section-07"><span class="toc-num">07</span><span>Dhizuku</span></a></li>
 <li><a href="#section-08"><span class="toc-num">08</span><span>OTA</span></a></li>
 <li><a href="#section-09"><span class="toc-num">09</span><span>值得处理</span></a></li>
@@ -108,7 +109,7 @@
 <li><a href="#section-03"><span class="toc-num">03</span><span>Shizuku</span></a></li>
 <li><a href="#section-04"><span class="toc-num">04</span><span>Canta</span></a></li>
 <li><a href="#section-05"><span class="toc-num">05</span><span>输入法</span></a></li>
-<li><a href="#section-06"><span class="toc-num">06</span><span>InstallerX</span></a></li>
+<li><a href="#section-06"><span class="toc-num">06</span><span>InstallerX Revived</span></a></li>
 <li><a href="#section-07"><span class="toc-num">07</span><span>Dhizuku</span></a></li>
 <li><a href="#section-08"><span class="toc-num">08</span><span>OTA</span></a></li>
 <li><a href="#section-09"><span class="toc-num">09</span><span>值得处理</span></a></li>
@@ -120,6 +121,11 @@
               </nav>
             </div>
           </details>
+          <aside class="freshness-strip" aria-label="资料时效">
+            <strong>时效提示</strong>
+            <p>工具链接与关键说明于 <time datetime="2026-12-16">2026-12-16</time> 复核。系统更新、ROM 差异或上游版本变更后，请重新核对；实际操作以本机与项目发布页为准。</p>
+            <a href="#audit">查看校对记录 <span aria-hidden="true">↓</span></a>
+          </aside>
           <section class="note-chapter" aria-labelledby="section-01">
 <h2 id="section-01"><span class="chapter-index" aria-hidden="true">01</span><span class="chapter-title">能与不能</span></h2>
 <p>避免读者产生错误的期望。</p>
@@ -165,12 +171,12 @@
 <tr>
 <td>InstallerX Revived</td>
 <td>替代厂商安装器</td>
-<td><a href="https://github.com/Peleron/InstallerX-Revived" target="_blank" rel="noopener noreferrer">GitHub: Peleron/InstallerX-Revived</a></td>
+<td><a href="https://github.com/wxxsfxyzm/InstallerX-Revived" target="_blank" rel="noopener noreferrer">GitHub: wxxsfxyzm/InstallerX-Revived</a></td>
 </tr>
 <tr>
 <td>Dhizuku</td>
 <td>申请 Device Owner，管理设备所有者权限</td>
-<td><a href="https://github.com/Rosan-P/dhizuku" target="_blank" rel="noopener noreferrer">GitHub: Rosan-P/dhizuku</a></td>
+<td><a href="https://github.com/iamr0s/Dhizuku" target="_blank" rel="noopener noreferrer">GitHub: iamr0s/Dhizuku</a></td>
 </tr>
 <tr>
 <td>更好的输入法</td>
@@ -180,11 +186,17 @@
 </tbody>
 </table></div>
 <p>Shizuku可选择借用ADB shell权限而非系统root</p>
+<blockquote>
+<p>工具链接与版本已于 2026-12-16 复核。上游项目会继续更新，安装前请以各仓库的 Releases 与说明为准。</p>
+</blockquote>
 </section>
 
 <section class="note-chapter" aria-labelledby="section-03">
 <h2 id="section-03"><span class="chapter-index" aria-hidden="true">03</span><span class="chapter-title">Shizuku</span></h2>
 <p>国产 ROM 大量系统 API 锁在 <code>shell</code> 权限后。Shizuku 可保留<code>adb shell</code> 权限并转交给授权的第三方应用。</p>
+<blockquote>
+<p>时效：截至 2026-12-16，Shizuku 最新正式版为 v13.6.0（2025-05-25），发布说明注明支持 Android 16 QPR1，并调整了 ADB 启动命令。</p>
+</blockquote>
 <h3 id="part-01"><span class="part-no">3.1</span><span class="part-name">启动方式</span></h3>
 <p class="microhead"><strong>无线调试</strong></p>
 <ol>
@@ -194,10 +206,11 @@
 <li>打开 Shizuku → “通过无线调试启动”，输入配对码</li>
 </ol>
 <p class="microhead"><strong>电脑 ADB</strong></p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb pair &lt;IP&gt;:&lt;端口&gt;
-adb shell sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh
+<p>以下为 Shizuku v13.6.0 发布说明中的启动命令。不同版本可能再次调整，请与手机上的 Shizuku 提示对照：</p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell
+pm_path=$(pm path moe.shizuku.privileged.api) &amp;&amp; apk_path=${pm_path#package:} &amp;&amp; $(dirname $apk_path)/lib/*/libshizuku.so
 </code></pre>
-<p>顾名思义，需要在电脑上安装ADB</p>
+<p>无线调试配对时先执行 <code>adb pair &lt;IP&gt;:&lt;配对端口&gt;</code>；若 adb 尚未连接设备，再执行 <code>adb connect &lt;IP&gt;:&lt;调试端口&gt;</code>。端口以手机“无线调试”页面显示的为准。顾名思义，电脑端需要先安装 ADB</p>
 <h3 id="part-02"><span class="part-no">3.2</span><span class="part-name">后续维护</span></h3>
 <ul>
 <li>大部分情况下，设备重启后 Shizuku 需重新启动服务。重复上述步骤即可</li>
@@ -543,7 +556,7 @@ adb shell pm uninstall --user &lt;编号&gt; &lt;包名&gt;
 <p>值得单独列出来。</p>
 <p>这两个包在不同品牌、不同 ROM 版本上的文件名和位置并不统一，下面的包名是小米国行 HyperOS 上的实测结果</p>
 <h3 id="part-09">com.mobiletools.systemhelper —— 联通设备管理代理</h3>
-<p><strong>用途</strong> 文件位于 <code>/system/priv-app/SystemHelper</code>，但 <code>isMiuiPreinstall=false</code>——它不属于 MIUI 自己的预装体系，而是运营商通过终端厂商定制链路预置进来的。入口类是 <code>DMApplication</code>（Device Management，设备管理），服务的 action 为 <code>com.mobiletools.systemhelper.service.IRegisterHelperService</code>。最广为人知的</p>
+<p><strong>用途</strong> 文件位于 <code>/system/priv-app/SystemHelper</code>，但 <code>isMiuiPreinstall=false</code>——它不属于 MIUI 自己的预装体系，而是运营商通过终端厂商定制链路预置进来的。入口类是 <code>DMApplication</code>（Device Management，设备管理），服务的 action 为 <code>com.mobiletools.systemhelper.service.IRegisterHelperService</code>。公开拆解主要关注其设备管理服务</p>
 <p class="microhead"><strong>用途：</strong></p>
 <div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
 <thead>
@@ -588,6 +601,9 @@ adb shell pm uninstall --user &lt;编号&gt; &lt;包名&gt;
 <p><strong>已经公开的行为记录。</strong> 同一批拆解记录中提到，这个组件包含屏幕录制采集：以 720×1280、24 fps 录制约 3 秒，转为 Base64 后加密上传至云端检测，未命中则删除该片段、延时 2 秒后继续下一段，命中则保留片段并提示</p>
 <p>需要区分清楚：<strong>录屏隶属于此组件，与上报不同</strong>。前者采集屏幕内容，后者采集应用清单，二者来自不同的包与服务端</p>
 <p>同样地，这是第三方拆解的结果，本文不重复其结论，仅记录两件客观事实：这个包在设备上存在，它是构建产物中明确标记为系统级、且被授予 <code>READ_PHONE_STATE</code> 的组件</p>
+<blockquote>
+<p>时效与证据等级：以上两节来自 2026 年 10–11 月的第三方拆解与公开讨论，本站未独立复现。2026-12-16 复核时，可核对的是文档与工具链接；组件是否仍预置、权限与行为是否变化，应以本机 <code>dumpsys package</code>、实际版本和原拆解记录为准。</p>
+</blockquote>
 <h3 id="part-11">处理方式</h3>
 <p>两者都可以用同一条命令处理，不需要 root</p>
 <pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell pm uninstall --user 0 com.mobiletools.systemhelper
@@ -674,22 +690,23 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 </section>
 
 <section class="note-chapter" aria-labelledby="section-06">
-<h2 id="section-06"><span class="chapter-index" aria-hidden="true">06</span><span class="chapter-title">InstallerX</span></h2>
-<p>国产 ROM 的包安装器会在安装时插入广告、推荐、甚至喜闻乐见的安全检测环节，且“可能”把安装信息上报。InstallerX 用 Shizuku 或设备所有者权限直接调用系统安装 API，绕过检测环节</p>
+<h2 id="section-06"><span class="chapter-index" aria-hidden="true">06</span><span class="chapter-title">InstallerX Revived</span></h2>
+<p>国产 ROM 的包安装器会在安装时插入广告、推荐，并可能把安装信息上报。InstallerX Revived 用 Shizuku 或设备所有者权限调用系统安装流程，替代厂商安装器的界面与附加推荐；是否跳过某项系统检测，取决于工作模式与系统版本。</p>
 <h3 id="part-16"><span class="part-no">6.1</span><span class="part-name">部署</span></h3>
 <ol>
-<li>安装 InstallerX Revived（需支持 ABI 为 arm64-v8a）</li>
-<li>授予相应的权限</li>
+<li>从 <a href="https://github.com/wxxsfxyzm/InstallerX-Revived" target="_blank" rel="noopener noreferrer">InstallerX-Revived</a> 的 Releases 下载安装。截至 2026-12-16，最新正式版为 26.09（2026-09-30）；26.09 支持 Android 8.0/8.1 及以上，也是最后一个支持 Android 8.0/8.1 的版本，后续版本最低要求 Android 9</li>
+<li>按所选模式授予权限。Shizuku 模式通过 Shizuku 授权；Dhizuku 模式需要先将 Dhizuku 设为设备所有者</li>
 <li>在应用内选择工作模式：
    - <strong>Shizuku 模式</strong>：普通应用，权限来自 Shizuku
    - <strong>Dhizuku 模式</strong>：设备所有者模式，权限更高，可以卸载/安装系统应用</li>
-<li>设为默认安装器。一般会弹出打开方式，勾选 始终</li>
+<li>在系统设置中设为默认安装器。一般会弹出打开方式，勾选“始终”</li>
 </ol>
 <h3 id="part-17"><span class="part-no">6.2</span><span class="part-name">注意事项</span></h3>
 <ul>
-<li>设为默认后，打开 APK 会走 InstallerX。若某次安装失败可断网临时改回系统安装器</li>
+<li>设为默认后，打开 APK 会走 InstallerX。若某次安装失败，可先在 InstallerX 内关闭联网或改用离线安装；仍失败时再临时切回系统安装器排查</li>
 <li>慎用一切高权限</li>
 <li>安装时若提示未知来源，在系统设置里授予 InstallerX 对应权限即可</li>
+<li>26.09 将在线版与离线版合并为一个 APK，由应用内“允许联网”等网络设置控制更新检查与网络下载；发布文件名仍保留 <code>online</code>。该版本还移除了自动锁定默认安装器的功能，需要手动选择默认安装器</li>
 </ul>
 <h3 id="part-18"><span class="part-no">6.3</span><span class="part-name">btw</span></h3>
 <p>厂商安装器的“安全检测”会读取 APK 内容并可能上传。更换后安装行为数据不再经过厂商服务端</p>
@@ -771,7 +788,7 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 <h3 id="part-23"><span class="part-no">8.2</span><span class="part-name">操作</span></h3>
 <ul>
 <li>关闭自动更新</li>
-<li>创建系统更新下载文件的同名文件以占位</li>
+<li>若需要进一步阻止更新包落盘，可在了解恢复方法后创建系统更新下载文件的同名文件以占位。此做法在不同 ROM 上的有效性不同，更新器也可能校验或清理占位文件；操作前先确认自己能撤销</li>
 </ul>
 <h3 id="part-24"><span class="part-no">8.3</span><span class="part-name">代价</span></h3>
 <p>冻结系统更新后 <strong>收不到安全补丁</strong>，看着办吧。如果使用场景对漏洞补丁敏感，建议保留手动更新能力，并在更新前备份当前精简列表</p>
@@ -808,9 +825,10 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 </code></pre>
 <p>不用 adb 时建议关闭，避免 USB 接口暴露调试能力</p>
 <h3 id="part-30"><span class="part-no">9.5</span><span class="part-name">广告标识符</span></h3>
-<p>Android 10 以上可以重置或关闭广告 ID</p>
+<p>在带 Google Play 服务的较新 Android 版本上，可以重置或删除广告 ID。删除后，应用读取到的是一串零；旧版系统或部分国内 ROM 可能只提供“重置广告 ID”或停用个性化广告，入口也不尽相同。</p>
 <pre class="code-block" data-language="text" tabindex="0"><code class="language-text">设置 → 隐私 → 广告 → 删除广告 ID
 </code></pre>
+<p>以上路径是原生 Android 的常见入口，具体以本机系统与 ROM 的设置项为准；广告标识符的可用性也取决于设备是否带有对应的系统服务。</p>
 </section>
 
 <section class="note-chapter" aria-labelledby="section-10">
@@ -888,7 +906,7 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 </ul>
 <p>如果设备有 root，hosts 更彻底，但解决不了 IP 直连且不留日志。两者并不互斥，同时用最好</p>
 <h3 id="part-33"><span class="part-no">10.3</span><span class="part-name">需要拦的目标</span></h3>
-<p>以下是公开资料中出现过的采集端点，按来源分组。这一部分需要强调来源：它们来自第三方拆解与公开讨论，不是厂商文档，域名可能调整</p>
+<p>以下是截至 2026-12-16 在公开资料中出现过的采集端点，按来源分组。这一部分需要强调来源：它们来自第三方拆解与公开讨论，不是厂商文档，也未经本站独立抓包复现，域名与用途可能调整</p>
 <p class="microhead"><strong>运营商设备管理平台</strong></p>
 <div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>
 <thead>
@@ -992,16 +1010,17 @@ DOMAIN-SUFFIX,wo.com.cn,REJECT
 <p><strong>排查方法</strong>：在 VPN 开启状态下，用 <code>adb shell</code> 检查是否存在 tun 接口</p>
 <pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell ip -o link show | grep -E &quot;tun|utun&quot;
 </code></pre>
-<p>有输出说明隧道已建立。没有则说明 VPN 应用没有真正接管流量</p>
-<p>另外，系统级的 VPN 和“按应用代理”是两种模式。后者依赖应用主动配合，想覆盖系统进程只能用前者</p>
+<p>有输出只能说明 TUN 接口存在，不足以证明全部流量都被接管；没有输出则说明本轮检查未发现对应接口，应回到 VPN 应用确认工作模式。部分实现还可能使用其它接口名。</p>
+<p>另外，系统级 VPN/TUN 与应用内代理（HTTP/SOCKS）的接管范围不同：后者通常只影响主动使用该代理的应用，系统进程未必经过；要覆盖更多流量，一般需启用 VPN/TUN，并在规则或分应用设置里处理相应包名。启用 TUN 也不等于所有进程都必然经过它。</p>
 <h3 id="part-36"><span class="part-no">10.6</span><span class="part-name">如何验证拦截生效</span></h3>
 <p>验证。</p>
 <p class="microhead"><strong>一、日志</strong></p>
 <p>在 Mihomo 的日志里搜目标域名，确认出现 <code>REJECT</code> 而不是 <code>DIRECT</code></p>
-<p class="microhead"><strong>二、 ADB 主动发起请求</strong></p>
-<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell &quot;ping -c 1 dm.wo.com.cn&quot;
+<p class="microhead"><strong>二、通过 ADB 主动发起 TCP 请求</strong></p>
+<p>不要用 <code>ping</code> 作为唯一判据：Mihomo/Clash 的 TUN 转发通常处理 TCP/UDP，ICMP 是否进入规则取决于实现；<code>ping</code> 成功并不能证明 REJECT 规则没有生效。可用 <code>nc</code> 发起 TCP 连接测试（部分设备可能没有该命令）：</p>
+<pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell &quot;toybox nc -w 3 dm.wo.com.cn 80&quot;
 </code></pre>
-<p>在 REJECT 规则下，DNS 解析或连接会失败。仍然成功意味着规则并未生效</p>
+<p>若连接很快失败或超时，且 Mihomo 日志中出现 <code>REJECT</code>，才说明规则对该连接生效；若连接成功，需检查规则顺序、分应用接管范围及使用的配置。没有 <code>nc</code> 时，可在设备浏览器访问 <code>http://dm.wo.com.cn</code>，并以 Mihomo 连接日志核对命中的规则。</p>
 <p class="microhead"><strong>三、隧道是否存在</strong></p>
 <pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell ip -o link show | grep tun
 </code></pre>
@@ -1082,6 +1101,19 @@ adb shell pm enable com.android.updater
 
 <p><em>命令基于 Android 16 / HyperOS 实测环境编写。不同 ROM 的包名与组件路径有差异，操作前使用 <code>dumpsys package</code> 确认</em></p>
 </section>
+
+          <section class="audit-note" id="audit" aria-labelledby="audit-title">
+            <div class="audit-head"><span class="label" id="audit-title">校对与时效</span><span class="en">REVIEW / 2026-12-16</span></div>
+            <p class="audit-lede">本次复核了工具链接、发布版本与容易随系统变化的技术表述，具体更新如下。</p>
+            <ul>
+              <li><strong>工具链接</strong>修正 InstallerX Revived 与 Dhizuku 的两个失效地址；Shizuku、Canta 地址复核有效。</li>
+              <li><strong>Shizuku</strong>启动命令更新至 v13.6.0 发布说明；该版本于 2025-05-25 发布，支持 Android 16 QPR1。</li>
+              <li><strong>InstallerX Revived</strong>更新至 26.09 的部署说明：在线/离线合并为单一 APK，自动锁定默认安装器已移除；26.09 是最后一个支持 Android 8.0/8.1 的版本。</li>
+              <li><strong>验证方法</strong>不再把 <code>ping</code> 成功当作 REJECT 失效的依据，改用 TCP 连接测试与代理日志交叉确认；补充 TUN 接口存在不等于全部流量被接管的说明。</li>
+              <li><strong>表述限定</strong>为广告 ID 设置路径、OTA 占位做法、第三方拆解结论与采集域名补充适用范围、来源或时效提示。</li>
+            </ul>
+            <p class="audit-foot">版本与日期取自各项目 GitHub Releases，核对日 2026-12-16。资料可能再次过时，请以本机实测与上游最新说明为准。</p>
+          </section>
 
           <div class="article-end">
             <div><span class="label">END OF NOTE</span><p>以上为笔记全文。技术步骤与风险提示均来自原始 README，本站仅作阅读排版。</p></div>
