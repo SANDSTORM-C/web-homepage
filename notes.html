@@ -85,7 +85,7 @@
 <li>预装应用在后台持续采集（定位、通讯录、应用列表、使用时长）</li>
 <li>输入法把按键内容上传</li>
 <li>应用安装器在安装过程中做额外动作</li>
-<li>OTA 在未经你同意时把已移除的组件装回来</li>
+<li>OTA 复原已被移除的组件</li>
 <li>应用厂商通过系统无障碍/通知监听读取其它应用内容</li>
 </ul>
 <p class="microhead"><strong>无法解决：</strong></p>
@@ -223,7 +223,7 @@ pm_path=$(pm path moe.shizuku.privileged.api) &amp;&amp; apk_path=${pm_path#pack
 <p class="microhead"><strong>云同步</strong></p>
 <ul>
 <li>厂商云服务、剪贴板同步、相册自动备份</li>
-<li>你真的觉得这安全吗</li>
+<li>不安全</li>
 </ul>
 <h3 id="part-05"><span class="part-no">4.3</span><span class="part-name">注意保留</span></h3>
 <ul>
@@ -257,11 +257,11 @@ pm_path=$(pm path moe.shizuku.privileged.api) &amp;&amp; apk_path=${pm_path#pack
 <tbody>
 <tr>
 <td><code><span class="code-token">com.android.browser</span></code></td>
-<td>厂商自带浏览器，纯区</td>
+<td>厂商浏览器</td>
 </tr>
 <tr>
 <td><code><span class="code-token">com.android.quicksearchbox</span></code></td>
-<td>全局搜索框 你真的需要这个吗</td>
+<td>全局搜索框 甚至塞了广告</td>
 </tr>
 <tr>
 <td><code><span class="code-token">com.android.safetycenter.resources</span></code></td>
@@ -576,7 +576,7 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 
 <section class="note-chapter" aria-labelledby="section-05">
 <h2 id="section-05"><span class="chapter-index" aria-hidden="true">05</span><span class="chapter-title">输入法</span></h2>
-<p>输入法能看到你输入的<strong>所有内容</strong>，包括密码框以外的搜索词、聊天内容、地址、账号，云端联想意味着这些内容离开设备</p>
+<p>输入法能看到输入的<strong>所有内容</strong>，包括密码框以外的搜索词、聊天内容、地址、账号，云端联想意味着这些内容离开设备</p>
 <h3 id="part-12"><span class="part-no">5.1</span><span class="part-name">判断标准</span></h3>
 <ul>
 <li>是否有联网权限。纯本地输入法完全可以不要 <code>INTERNET</code> 权限</li>
@@ -762,7 +762,7 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 <li>通知读取权限：高价值权限，按需取用</li>
 </ul>
 <h3 id="part-27"><span class="part-no">9.2</span><span class="part-name">无障碍服务</span></h3>
-<p>无障碍权限<strong>极其危险</strong>，这也是为什么小米会恶心你十秒钟的原因</p>
+<p>无障碍权限<strong>极其危险</strong></p>
 <p>只保留输入法（若其需要）与必要的自动化工具</p>
 <h3 id="part-28"><span class="part-no">9.3</span><span class="part-name">网络层面</span></h3>
 <ul>
@@ -1048,7 +1048,7 @@ adb shell pm enable com.android.updater
 <h2 id="section-13"><span class="chapter-index" aria-hidden="true">13</span><span class="chapter-title">结语</span></h2>
 <p><strong>把决定权从默认开启改成默认关闭，需要时再打开。</strong></p>
 <p>它不是隐私的终点。但对绝大多数日常使用场景来说，这些步骤明显减少被采集面，且代价是可以承受的</p>
-<p>如果你的威胁模型更严格（例如考虑的是有组织的定向关注），那么用户层加固的作用有限，应当考虑购买 Pixel 或 GrapheneOS 一类的设备，抱歉不在本文范围内</p>
+<p>如威胁模型更严格（例如有组织的定向关注），那么用户层加固的作用有限，应当考虑购买 Pixel 或 GrapheneOS 一类的设备，抱歉不在本文范围内</p>
 
 <p><em>命令基于 Android 16 / HyperOS 实测环境编写。不同 ROM 的包名与组件路径有差异，操作前使用 <code>dumpsys package</code> 确认</em></p>
 </section>
