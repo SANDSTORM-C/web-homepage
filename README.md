@@ -60,3 +60,15 @@ python -m http.server 8000
 ```sh
 node scripts/indexnow.mjs --dry-run
 ```
+
+## 搜索引擎关键词策略
+
+面向搜索引擎的关键词写进标题、摘要、正文和结构化数据，**不在界面上增加关键词标签或隐藏关键词段落**。同一含义统一成「国产安卓」「国产定制 Android」「免 root」这几种自然说法，避免机械堆砌。
+
+- **首页**：主词「国产安卓隐私指南」，覆盖「免 root 卸载预装」「安卓去广告」「关闭系统更新」「Shizuku 教程」「Canta 教程」「输入法隐私」等主题词。标题控制在 29 个字符，摘要先写目标用户、能解决的问题，再写工具名、风险边界与回滚。
+- **笔记全文页**：主词「国产安卓隐私实践笔记」，用 Shizuku、Canta、InstallerX Revived、Dhizuku、OTA、网络层与回滚承接工具词和长尾问题。标题与摘要强调全文规模、具体操作与命令，避免与首页争同一个标题。
+- **已有正文**：13 章标题、38 个小节标题、工具名、命令、适用边界与时效说明已经是关键词载体；不为了关键词密度改写正文或伪造未经验证的功能。
+- **隐藏的机器可读语义**：两个页面均有 `WebSite`、`WebPage`、`Organization` 与面包屑；笔记页另有 `TechArticle`、`keywords`、`about`、`mentions`（四个工具项目）、图片与更新时间。`article:tag` 只出现在页面源码的 Open Graph 元数据里，不渲染为可见标签。
+- **元关键词**：不使用 `<meta name="keywords">`。Google 与 Bing 已不把它作为排名依据，结构化数据里的 `keywords` 也只用于说明主题。
+
+标题和摘要需要跟随内容更新；不要用与正文不符的标题、隐藏文字或批量生成低质页面。真正决定排名的还包括搜索引擎是否已收录、站点外部链接与主题权威度：发布后应在 Google Search Console 与 Bing Webmaster Tools 验证站点、提交 `sitemap.xml`，并持续通过 IndexNow 通知内容更新。`robots.txt` 与规范链接已就绪，无需重复添加。
