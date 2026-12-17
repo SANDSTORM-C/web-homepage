@@ -133,6 +133,7 @@ def main() -> None:
                 {
                     "id": h3.get("id"),
                     "type": "part",
+                    "parent": chapter_id,
                     "no": no,
                     "title": title,
                     "context": chapter_context,
@@ -199,7 +200,7 @@ def main() -> None:
 
     lexicon = json.loads(LEXICON.read_text(encoding="utf-8"))
     payload = {
-        "version": 1,
+        "version": 2,
         "updated": "2026-12-17",
         "docs": docs,
         "lexicon": lexicon,
@@ -218,6 +219,8 @@ def main() -> None:
         assert root.xpath(f"//*[@id='{doc['id']}']") or index_root.xpath(f"//*[@id='{doc['id']}']") or doc["id"] in {"note-content", "support"}
         assert doc["body"] and doc["title"]
     missing_no = [doc["id"] for doc in docs if doc["type"] == "part" and not doc["no"]]
+    chapter_ids = {doc["id"] for doc in docs if doc["type"] == "chapter"}
+    assert all(doc.get("parent") in chapter_ids for doc in docs if doc["type"] == "part"), "part missing chapter parent"
     print(f"indexed {len(docs)} documents: {sum(d['type']=='chapter' for d in docs)} chapters, "
           f"{sum(d['type']=='part' for d in docs)} parts, {sum(d['type']=='note' for d in docs)} notes, "
           f"{sum(d['type']=='support' for d in docs)} support entries, "

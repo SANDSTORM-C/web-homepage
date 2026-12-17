@@ -389,6 +389,14 @@ button { -webkit-tap-highlight-color: transparent; }
 .result-context mark { padding: 0; background: transparent; color: var(--ink-2); }
 .search-empty { margin: 18px 2px 8px; padding: 23px 18px; border: 1px dashed var(--rule); border-radius: 18px; color: var(--ink-2); font-size: 14px; line-height: 1.75; }
 .search-empty strong { display: block; margin-bottom: 5px; color: var(--ink); font-weight: 400; }
+.search-related { margin-top: 14px; border-top: 1px solid var(--rule); }
+.search-related > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 3px 4px; color: var(--ink-2); font: 400 11px/1.6 var(--mono); letter-spacing: .08em; cursor: pointer; list-style: none; }
+.search-related > summary::-webkit-details-marker { display: none; }
+.search-related > summary::after { content: "＋"; flex: none; color: var(--ink-3); font-size: 15px; line-height: 1; }
+.search-related[open] > summary::after { content: "－"; }
+.search-related > summary:hover { color: var(--ink); }
+.search-result.is-related .result-title { color: var(--ink-2); }
+.search-result.is-related .result-context { color: var(--ink-3); }
 
 /* Donation sheet: same monochrome card language, no collection or tracking */
 .support-dialog { width: min(calc(100vw - 32px), 36rem); max-height: min(88vh, 48rem); margin: auto; padding: 0; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--well); color: var(--ink); overflow: hidden; }

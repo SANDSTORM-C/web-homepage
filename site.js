@@ -106,6 +106,7 @@
     const data = window.PRIVACY_SEARCH_DATA || {};
     const isNotes = Boolean(document.querySelector(".notes-page"));
     const maxResults = 30;
+    const maxRelated = 24;
     const originalMeta = meta ? meta.textContent : "";
     const normalize = (value) => String(value).normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
     const compact = (value) => normalize(value).replace(/[^\p{L}\p{N}]+/gu, "");
@@ -176,13 +177,13 @@
 
       const boosts = new Map();
       const intentTerms = [];
-      const softQuery = compactQuery.length >= 4 && /[\u3400-\u9fff]/.test(compactQuery)
+      const softQuery = compactQuery.length >= 6 && /[\u3400-\u9fff]/.test(compactQuery)
         ? soften(compactQuery)
         : "";
       for (const intent of intents) {
         const exact = intent.when.some((trigger) => trigger.length >= 2 && compactQuery.includes(trigger));
         let fuzzyScore = 0;
-        if (!exact && softQuery.length >= 4) {
+        if (!exact && softQuery.length >= 6) {
           for (const trigger of intent.when) {
             if (trigger.length < 4) continue;
             const softTrigger = soften(trigger);
@@ -191,12 +192,14 @@
             fuzzyScore = Math.max(fuzzyScore, similarity(softQuery, softTrigger));
           }
         }
-        const matched = exact ? 1 : fuzzyScore >= 0.64 ? fuzzyScore : 0;
+        const matched = exact ? 1 : fuzzyScore >= 0.72 ? fuzzyScore : 0;
         if (!matched) continue;
         intent.ids.forEach((id, index) => {
           if (!byId.has(id)) return;
-          const strength = Math.max(64, 480 - index * 88);
-          boosts.set(id, (boosts.get(id) || 0) + Math.round(strength * matched));
+          const strength = Math.max(24, 220 - index * 48);
+          // Several related phrasings can describe the same question. Keep the
+          // strongest signal for a page instead of stacking every intent on it.
+          boosts.set(id, Math.max(boosts.get(id) || 0, Math.round(strength * matched)));
         });
         if (exact) intentTerms.push(...intent.terms);
       }
@@ -226,57 +229,142 @@
     };
 
     const scoreAll = (analysis) => documents.map((doc) => {
-      let score = analysis.boosts.get(doc.id) || 0;
-      let matchedWeight = 0;
-      const matchedTerms = [];
+      const chapterFactor = doc.type === "chapter" ? 0.38 : 1;
+      const intentBoost = analysis.boosts.get(doc.id) || 0;
+      let keywordScore = 0;
+      let semanticScore = 0;
+      let directWeight = 0;
+      let semanticWeight = 0;
       let titleHit = 0;
+      const matchedTerms = [];
+      const literalTerms = [];
+      const expandedTerms = [];
+      const recordTerm = (list, term, titleCount, contextCount, bodyCount) => {
+        if (!titleCount && !contextCount && !bodyCount) return;
+        if (!matchedTerms.includes(term)) matchedTerms.push(term);
+        if (!list.includes(term)) list.push(term);
+      };
+
       for (const concept of analysis.concepts) {
-        let bestTitle = 0;
-        let bestContext = 0;
-        let bestBody = 0;
-        for (const term of concept.variants) {
+        const direct = Array.from(new Set(concept.matched));
+        const expanded = concept.variants.filter((term) => !direct.includes(term));
+        let directTitle = 0;
+        let directContext = 0;
+        let directBody = 0;
+        for (const term of direct) {
           const titleCount = countMatches(doc.titleNorm, term);
           const contextCount = countMatches(doc.contextNorm, term);
           const bodyCount = countMatches(doc.bodyNorm, term);
-          if (titleCount || contextCount || bodyCount) matchedTerms.push(term);
-          bestTitle = Math.max(bestTitle, titleCount);
-          bestContext = Math.max(bestContext, contextCount);
-          bestBody = Math.max(bestBody, bodyCount);
+          recordTerm(literalTerms, term, titleCount, contextCount, bodyCount);
+          directTitle = Math.max(directTitle, titleCount);
+          directContext = Math.max(directContext, contextCount);
+          directBody = Math.max(directBody, bodyCount);
         }
-        if (!bestTitle && !bestContext && !bestBody) continue;
-        matchedWeight += concept.weight;
-        const exactTitle = concept.variants.some((term) => doc.titleNorm === term);
-        const leadingTitle = concept.variants.some((term) => term.length >= 2 && doc.titleNorm.startsWith(term));
-        const titleScore = exactTitle ? 172 : leadingTitle ? 152 : bestTitle ? 112 + Math.min(bestTitle - 1, 3) * 5 : 0;
-        const contextScore = Math.min(bestContext, 3) * 5;
-        const chapterFactor = doc.type === "chapter" ? 0.42 : 1;
-        const bodyScore = bestBody ? (12 + Math.log2(1 + bestBody) * 8) * chapterFactor : 0;
-        score += (titleScore + contextScore + bodyScore) * concept.weight;
-        if (exactTitle) titleHit = Math.max(titleHit, 2);
-        else if (bestTitle) titleHit = Math.max(titleHit, 1);
+        if (directTitle || directContext || directBody) {
+          directWeight += concept.weight;
+          const exactTitle = direct.some((term) => doc.titleNorm === term);
+          const leadingTitle = direct.some((term) => term.length >= 2 && doc.titleNorm.startsWith(term));
+          const titleScore = exactTitle ? 900 : leadingTitle ? 740 : directTitle ? 620 + Math.min(directTitle - 1, 3) * 20 : 0;
+          const contextScore = Math.min(directContext, 3) * 16;
+          const bodyScore = directBody ? (90 + Math.log2(1 + directBody) * 18) * chapterFactor : 0;
+          keywordScore += (titleScore + contextScore + bodyScore) * concept.weight;
+          if (exactTitle) titleHit = Math.max(titleHit, 2);
+          else if (directTitle) titleHit = Math.max(titleHit, 1);
+        }
+
+        let semanticTitle = 0;
+        let semanticContext = 0;
+        let semanticBody = 0;
+        for (const term of expanded) {
+          const titleCount = countMatches(doc.titleNorm, term);
+          const contextCount = countMatches(doc.contextNorm, term);
+          const bodyCount = countMatches(doc.bodyNorm, term);
+          recordTerm(expandedTerms, term, titleCount, contextCount, bodyCount);
+          semanticTitle = Math.max(semanticTitle, titleCount);
+          semanticContext = Math.max(semanticContext, contextCount);
+          semanticBody = Math.max(semanticBody, bodyCount);
+        }
+        if (semanticTitle || semanticContext || semanticBody) {
+          semanticWeight += concept.weight;
+          const titleScore = semanticTitle ? 70 + Math.min(semanticTitle, 3) * 12 : 0;
+          const contextScore = Math.min(semanticContext, 3) * 4;
+          const bodyScore = semanticBody ? (10 + Math.log2(1 + semanticBody) * 5) * chapterFactor : 0;
+          semanticScore += (titleScore + contextScore + bodyScore) * concept.weight;
+        }
       }
-      return { doc, score, matchedWeight, matchedTerms, titleHit, boosted: analysis.boosts.has(doc.id) };
+
+      const coverage = analysis.totalWeight ? directWeight / analysis.totalWeight : 0;
+      return {
+        doc,
+        score: keywordScore + semanticScore + intentBoost,
+        keywordScore,
+        semanticScore,
+        intentBoost,
+        directWeight,
+        semanticWeight,
+        coverage,
+        matchedTerms,
+        literalTerms,
+        expandedTerms,
+        titleHit,
+        boosted: intentBoost > 0,
+      };
     }).filter((item) => item.score > 0);
+
+    const byRank = (left, right) => (
+      right.score - left.score ||
+      right.directWeight - left.directWeight ||
+      right.titleHit - left.titleHit ||
+      left.doc.order - right.doc.order
+    );
 
     const chooseResults = (analysis) => {
       const scored = scoreAll(analysis);
-      let matched = scored.filter((item) => {
-        if (item.boosted) return true;
-        if (!analysis.totalWeight) return false;
-        return item.matchedWeight / analysis.totalWeight >= 0.52;
-      });
-      let loose = false;
-      if (!matched.length) {
-        matched = scored.filter((item) => item.matchedWeight / Math.max(analysis.totalWeight, 1) >= 0.3);
-        loose = matched.length > 0;
+      const hasDirect = scored.some((item) => item.directWeight > 0);
+      let primaryPool = scored.filter((item) => item.coverage >= 0.52 || item.boosted);
+      // A question can be understood by an intent even when one of its words
+      // also happens to occur in passing elsewhere. Do not let those incidental
+      // matches suppress the understood question.
+      if (!primaryPool.length) {
+        primaryPool = scored.filter((item) => item.boosted);
       }
-      matched.sort((left, right) => (
-        right.score - left.score ||
-        right.matchedWeight - left.matchedWeight ||
-        right.titleHit - left.titleHit ||
-        left.doc.order - right.doc.order
-      ));
-      return { matched, loose };
+      const familyOf = (item) => (
+        item.doc.type === "chapter"
+          ? item.doc.id
+          : item.doc.type === "part"
+            ? item.doc.parent || item.doc.id
+            : item.doc.id
+      );
+      const pickFamilies = (pool) => {
+        const buckets = new Map();
+        pool.forEach((item) => {
+          const family = familyOf(item);
+          if (!buckets.has(family)) buckets.set(family, []);
+          buckets.get(family).push(item);
+        });
+        return Array.from(buckets.values()).map((bucket) => {
+          const chapterHit = bucket.find((item) => item.doc.type === "chapter" && item.titleHit > 0);
+          if (chapterHit) return chapterHit;
+          const titleHits = bucket.filter((item) => item.titleHit > 0).sort(byRank);
+          if (titleHits.length) return titleHits[0];
+          const boosted = bucket.filter((item) => item.intentBoost > 0);
+          if (boosted.length) return boosted.sort((left, right) => (
+            right.intentBoost - left.intentBoost || byRank(left, right)
+          ))[0];
+          return bucket.slice().sort(byRank)[0];
+        });
+      };
+      const primary = pickFamilies(primaryPool)
+        .filter((item) => item.directWeight > 0 || !hasDirect || item.boosted)
+        .sort((left, right) => (
+          right.titleHit - left.titleHit ||
+          right.intentBoost - left.intentBoost ||
+          byRank(left, right)
+        ));
+      const primaryFamilies = new Set(primary.map(familyOf));
+      const related = pickFamilies(scored.filter((item) => !primaryFamilies.has(familyOf(item))))
+        .sort(byRank);
+      return { primary, related };
     };
 
     const pickSnippet = (doc, terms) => {
@@ -346,14 +434,24 @@
         return;
       }
       const analysis = analyze(input.value);
-      const { matched, loose } = chooseResults(analysis);
-      const shown = matched.slice(0, maxResults);
+      const { primary, related } = chooseResults(analysis);
+      const shownPrimary = primary.slice(0, maxResults);
+      const shownRelated = related.slice(0, maxRelated);
+      const directCount = shownPrimary.filter((item) => item.directWeight > 0).length;
       if (meta) {
-        meta.textContent = !matched.length
-          ? "没有找到相关内容"
-          : `${loose ? "相关推荐" : "找到"} ${matched.length} 条${loose ? "，可换个更具体的说法" : "相关内容"}${matched.length > shown.length ? `，显示前 ${shown.length} 条` : ""}`;
+        if (!primary.length && !related.length) meta.textContent = "没有找到相关内容";
+        else if (primary.length) {
+          let message = directCount
+            ? `找到 ${primary.length} 条${directCount === primary.length ? "直接命中" : "优先结果"}`
+            : `按问题定位到 ${primary.length} 条相关内容`;
+          if (related.length) message += ` · 另有 ${related.length} 条相关结果`;
+          if (primary.length > shownPrimary.length) message += ` · 显示前 ${shownPrimary.length} 条`;
+          meta.textContent = message;
+        } else {
+          meta.textContent = `没有直接命中 · 收起 ${related.length} 条相关结果`;
+        }
       }
-      if (!matched.length) {
+      if (!primary.length && !related.length) {
         const empty = document.createElement("div");
         empty.className = "search-empty";
         const title = document.createElement("strong");
@@ -364,10 +462,10 @@
         results.append(empty);
         return;
       }
-      shown.forEach((item) => {
+      const buildResult = (item, highlightTerms, isRelated) => {
         const { doc } = item;
         const link = document.createElement("a");
-        link.className = "search-result";
+        link.className = `search-result${isRelated ? " is-related" : ""}`;
         const supportTarget = doc.type === "support" ? document.getElementById("support-dialog") : null;
         const supportUsable = Boolean(supportTarget && typeof supportTarget.showModal === "function");
         link.href = supportTarget
@@ -382,7 +480,6 @@
         copy.className = "result-copy";
         const title = document.createElement("span");
         title.className = "result-title";
-        const highlightTerms = [...item.matchedTerms, ...analysis.intentTerms];
         appendMarked(title, doc.title, highlightTerms);
         const context = document.createElement("span");
         context.className = "result-context";
@@ -404,8 +501,33 @@
           }
           dialog.close();
         });
-        results.append(link);
-      });
+        return link;
+      };
+      if (shownPrimary.length) {
+        const group = document.createElement("div");
+        group.className = "search-group";
+        group.textContent = directCount
+          ? (directCount === shownPrimary.length ? "直接命中" : "优先结果")
+          : "相关问题";
+        results.append(group);
+        shownPrimary.forEach((item) => {
+          const highlightTerms = item.directWeight > 0
+            ? item.literalTerms
+            : [...item.matchedTerms, ...analysis.intentTerms];
+          results.append(buildResult(item, highlightTerms, false));
+        });
+      }
+      if (shownRelated.length) {
+        const details = document.createElement("details");
+        details.className = "search-related";
+        const summary = document.createElement("summary");
+        summary.textContent = `相关结果 · ${related.length} 条`;
+        details.append(summary);
+        shownRelated.forEach((item) => {
+          details.append(buildResult(item, [...item.matchedTerms, ...analysis.intentTerms], true));
+        });
+        results.append(details);
+      }
     };
 
     document.querySelectorAll("[data-search-open]").forEach((button) => button.addEventListener("click", open));
