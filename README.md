@@ -41,4 +41,18 @@ python -m http.server 8000
 - `search-index.js`：由笔记章节与小节标题生成的离线搜索索引
 - `og.png`：1200 × 630 分享卡片
 - `favicon.png`：浏览器标签页图标
+- `robots.txt`：欢迎所有爬虫抓取，不设禁止路径或抓取延迟，并指向站点地图
+- `sitemap.xml`：首页与笔记全文两个规范地址
+- `bd179d5874cd37318bd1c5ea966947d2.txt`：IndexNow 公开验证文件
+- `scripts/indexnow.mjs`：向 IndexNow 提交首页与笔记页；`.github/workflows/indexnow.yml` 会在相关内容推送到 `main` 后自动执行
 - `CNAME`：自定义域名，供 GitHub Pages 使用
+
+## 搜索与 IndexNow
+
+两个页面都声明了 `index, follow` 与规范链接，允许搜索引擎展示大图预览与完整摘要。`robots.txt` 对 `*` 全部放行，没有禁止规则或 `Crawl-delay`。
+
+推送包含页面、站点地图或 robots 规则的改动后，GitHub Actions 会等待新的 IndexNow 验证文件上线，再向 `api.indexnow.org` 提交两个规范地址。也可以本地先检查请求内容：
+
+```sh
+node scripts/indexnow.mjs --dry-run
+```

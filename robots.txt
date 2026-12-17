@@ -1,0 +1,7 @@
+# All crawlers are welcome: search engines, AI crawlers, archival bots, and others.
+# There are no Disallow rules and no crawl delay.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://overdose.cmd.page/sitemap.xml
