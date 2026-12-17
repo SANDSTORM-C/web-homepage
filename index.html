@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:image" content="og.png">
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="app.css?v=20261217-2">
+  <link rel="stylesheet" href="app.css?v=20261217-3">
   <script>
     (() => {
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -31,8 +31,8 @@
       setTimeout(release, 1400);
     })();
   </script>
-  <script src="search-index.js?v=20261217-2" defer></script>
-  <script src="site.js?v=20261217-2" defer></script>
+  <script src="search-index.js?v=20261217-3" defer></script>
+  <script src="site.js?v=20261217-3" defer></script>
 </head>
 <body class="home-page">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -156,10 +156,11 @@
 </dialog>
 <dialog class="support-dialog" id="support-dialog" aria-labelledby="support-title">
   <div class="support-panel">
-    <div class="search-head">
+    <div class="search-head support-head">
       <div><p class="mono-kicker">SUPPORT / UPSTREAM TOOLS</p><h2 id="support-title">给提到的工具项目捐款</h2></div>
       <button class="icon-button search-close" type="button" data-support-close aria-label="关闭捐款信息"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
+    <div class="support-scroll">
     <p class="support-intro">这里只汇总前面提到的四个工具项目的公开捐助入口。本站不代收、不代转，也不记录你的去向。</p>
     <div class="support-list">
       <section class="support-item">
@@ -193,6 +194,7 @@
       </section>
     </div>
     <p class="support-foot">核对日期 2026-12-17。捐赠与收款均由各项目自行处理；入口可能变动，请以官方页面为准。</p>
+    </div>
   </div>
 </dialog>
 </body>

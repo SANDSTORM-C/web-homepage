@@ -314,7 +314,7 @@
     window.setTimeout(() => window.location.assign(url.href), 320);
   });
 
-  /* ---------- Bottom navigation: follow in-page tab destinations ---------- */
+  /* ---------- Bottom navigation: scroll-spy and in-page tab destinations ---------- */
   const tabbar = document.querySelector(".tabbar");
   if (tabbar) {
     const isHome = document.body.classList.contains("home-page");
@@ -331,18 +331,37 @@
         else tab.removeAttribute("aria-current");
       });
     };
-    const syncTabs = () => {
-      if (!isHome) return;
-      setActiveTab(tabForHash.get(window.location.hash) || tabForHash.get(""));
-    };
-    homeTabs.forEach((link) => {
-      link.addEventListener("click", () => {
-        if (isHome) setActiveTab(link);
-      });
-    });
-    window.addEventListener("hashchange", syncTabs);
-    window.addEventListener("pageshow", syncTabs);
-    syncTabs();
+    if (isHome) {
+      // Tools sit between overview and scope and belong to the overview tab.
+      const spySections = ["overview", "scope", "domain"].map((id) => ({
+        element: document.getElementById(id),
+        link: id === "overview" ? tabForHash.get("") : tabForHash.get(`#${id}`),
+      })).filter((section) => section.element && section.link);
+      let spyQueued = false;
+      const syncSpy = () => {
+        spyQueued = false;
+        if (!spySections.length) return;
+        const probe = Math.min(320, window.innerHeight * 0.42);
+        let current = spySections[0];
+        spySections.forEach((section) => {
+          if (section.element.getBoundingClientRect().top <= probe) current = section;
+        });
+        const scrollable = root.scrollHeight - window.innerHeight;
+        if (scrollable > 0 && window.scrollY >= scrollable - 2) current = spySections[spySections.length - 1];
+        setActiveTab(current.link);
+      };
+      const scheduleSpy = () => {
+        if (spyQueued) return;
+        spyQueued = true;
+        window.requestAnimationFrame(syncSpy);
+      };
+      window.addEventListener("scroll", scheduleSpy, { passive: true });
+      window.addEventListener("resize", scheduleSpy);
+      window.addEventListener("hashchange", scheduleSpy);
+      window.addEventListener("pageshow", scheduleSpy);
+      window.addEventListener("load", scheduleSpy, { once: true });
+      syncSpy();
+    }
   }
 
   /* ---------- Chapter progress and active directory entry ---------- */
