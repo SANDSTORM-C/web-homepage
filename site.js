@@ -97,94 +97,221 @@
     paint();
   }
 
-  /* ---------- Search: chapter and subsection titles only, offline ---------- */
+  /* ---------- Search: offline full text, synonyms and question intents ---------- */
   const dialog = document.getElementById("search-dialog");
   if (dialog && typeof dialog.showModal === "function") {
     const input = dialog.querySelector("#search-input");
     const results = dialog.querySelector("#search-results");
     const meta = dialog.querySelector("#search-meta");
-    const index = Array.isArray(window.PRIVACY_SEARCH_INDEX) ? window.PRIVACY_SEARCH_INDEX : [];
+    const data = window.PRIVACY_SEARCH_DATA || {};
     const isNotes = Boolean(document.querySelector(".notes-page"));
-    const maxResults = 16;
+    const maxResults = 30;
     const originalMeta = meta ? meta.textContent : "";
-
     const normalize = (value) => String(value).normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+    const compact = (value) => normalize(value).replace(/[^\p{L}\p{N}]+/gu, "");
+    const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const soften = (value) => value.replace(/[的了吗呢啊呀吧哦嘛么我你他她它们这那]/g, "");
+    const bigrams = (value) => {
+      const pairs = new Set();
+      for (let index = 0; index < value.length - 1; index += 1) pairs.add(value.slice(index, index + 2));
+      return pairs;
+    };
+    const similarity = (left, right) => {
+      const a = bigrams(left);
+      const b = bigrams(right);
+      if (!a.size || !b.size) return 0;
+      let shared = 0;
+      for (const pair of a) if (b.has(pair)) shared += 1;
+      return (2 * shared) / (a.size + b.size);
+    };
+    const countMatches = (haystack, needle) => {
+      if (!needle) return 0;
+      let count = 0;
+      let cursor = 0;
+      while ((cursor = haystack.indexOf(needle, cursor)) !== -1) {
+        count += 1;
+        cursor += needle.length;
+      }
+      return count;
+    };
+
+    const documents = (Array.isArray(data.docs) ? data.docs : []).map((doc, order) => ({
+      ...doc,
+      order,
+      titleNorm: normalize(doc.title),
+      contextNorm: normalize(doc.context || ""),
+      bodyNorm: normalize(doc.body || ""),
+    }));
+    const byId = new Map(documents.map((doc) => [doc.id, doc]));
+    const lexicon = data.lexicon || {};
+    const stopWords = Array.from(new Set((lexicon.stopWords || []).map(normalize).filter(Boolean)))
+      .sort((left, right) => right.length - left.length);
+    const stopEnglish = new Set((lexicon.stopWordsEnglish || []).map(normalize));
+    const groups = (lexicon.groups || []).map((group) => ({
+      ...group,
+      terms: Array.from(new Set((group.terms || []).map(normalize).filter(Boolean))),
+      weight: Number.isFinite(Number(group.weight)) ? Number(group.weight) : 1,
+    }));
+    const intents = (lexicon.intents || []).map((intent) => ({
+      ...intent,
+      when: Array.from(new Set((intent.when || []).map(compact).filter(Boolean))),
+      terms: Array.from(new Set((intent.terms || []).map(normalize).filter(Boolean))),
+    }));
 
     const clearResults = () => {
       while (results && results.firstChild) results.removeChild(results.firstChild);
     };
 
-    const render = () => {
-      if (!input || !results) return;
-      const query = normalize(input.value);
-      clearResults();
-      if (!query) {
-        if (meta) meta.textContent = originalMeta;
-        return;
-      }
-      const terms = query.split(" ").filter(Boolean);
-      const matches = index.filter((item) => {
-        const haystack = normalize(`${item.no} ${item.title} ${item.context}`);
-        return terms.every((term) => haystack.includes(term));
-      });
-      const shown = matches.slice(0, maxResults);
-      if (meta) meta.textContent = matches.length ? `找到 ${matches.length} 个标题` : "没有匹配的章节或小节标题";
-      if (!matches.length) {
-        const empty = document.createElement("div");
-        empty.className = "search-empty";
-        const title = document.createElement("strong");
-        title.textContent = "未找到匹配";
-        const hint = document.createElement("span");
-        hint.textContent = "试试工具名、章节名或关键词，例如 Shizuku、OTA、网络、回滚。";
-        empty.append(title, hint);
-        results.append(empty);
-        return;
+    const analyze = (raw) => {
+      const normalized = normalize(raw);
+      const compactQuery = compact(raw);
+      const concepts = [];
+      const matchedTriggers = [];
+      for (const group of groups) {
+        const hits = group.terms.filter((term) => normalized.includes(term));
+        if (!hits.length) continue;
+        concepts.push({ weight: group.weight, variants: group.terms, matched: hits });
+        matchedTriggers.push(...hits);
       }
 
-      // Chapters first, then the subsection matches in reading order.
-      const chapterHits = shown.filter((item) => item.type === "chapter");
-      const partHits = shown.filter((item) => item.type === "part");
-      const addGroup = (items, label, prefix = "") => {
-        if (!items.length) return;
-        const heading = document.createElement("p");
-        heading.className = "search-group";
-        heading.textContent = label;
-        results.append(heading);
-        items.forEach((item) => {
-          const link = document.createElement("a");
-          link.className = "search-result";
-          link.href = `${isNotes ? "" : "notes.html"}#${item.id}`;
-          const number = document.createElement("span");
-          number.className = "result-no";
-          number.textContent = `${prefix}${item.no}`;
-          const copy = document.createElement("span");
-          const title = document.createElement("span");
-          title.className = "result-title";
-          title.textContent = item.title;
-          copy.append(title);
-          if (item.context) {
-            const context = document.createElement("span");
-            context.className = "result-context";
-            context.textContent = item.context;
-            copy.append(context);
+      const boosts = new Map();
+      const intentTerms = [];
+      const softQuery = compactQuery.length >= 4 && /[\u3400-\u9fff]/.test(compactQuery)
+        ? soften(compactQuery)
+        : "";
+      for (const intent of intents) {
+        const exact = intent.when.some((trigger) => trigger.length >= 2 && compactQuery.includes(trigger));
+        let fuzzyScore = 0;
+        if (!exact && softQuery.length >= 4) {
+          for (const trigger of intent.when) {
+            if (trigger.length < 4) continue;
+            const softTrigger = soften(trigger);
+            if (softTrigger.length < 4) continue;
+            if (softQuery.length > softTrigger.length * 2.1 || softQuery.length * 2.1 < softTrigger.length) continue;
+            fuzzyScore = Math.max(fuzzyScore, similarity(softQuery, softTrigger));
           }
-          const arrow = document.createElement("span");
-          arrow.className = "result-arrow";
-          arrow.setAttribute("aria-hidden", "true");
-          arrow.textContent = "↗";
-          link.append(number, copy, arrow);
-          link.addEventListener("click", () => dialog.close());
-          results.append(link);
+        }
+        const matched = exact ? 1 : fuzzyScore >= 0.64 ? fuzzyScore : 0;
+        if (!matched) continue;
+        intent.ids.forEach((id, index) => {
+          if (!byId.has(id)) return;
+          const strength = Math.max(64, 480 - index * 88);
+          boosts.set(id, (boosts.get(id) || 0) + Math.round(strength * matched));
         });
-      };
-      addGroup(chapterHits, "CHAPTERS", "CH. ");
-      addGroup(partHits, "SECTIONS");
-      if (matches.length > shown.length) {
-        const note = document.createElement("p");
-        note.className = "search-meta";
-        note.textContent = `仅显示前 ${shown.length} 项，请输入更具体的关键词。`;
-        results.append(note);
+        if (exact) intentTerms.push(...intent.terms);
       }
+
+      // Remove already-understood trigger words, then treat what is left as literal terms.
+      let residual = normalized;
+      for (const trigger of Array.from(new Set(matchedTriggers)).sort((a, b) => b.length - a.length)) {
+        residual = residual.split(trigger).join(" ");
+      }
+      for (const stop of stopWords) residual = residual.split(stop).join(" ");
+      residual = residual.replace(/[^\p{L}\p{N}\s._+#-]/gu, " ");
+      const plain = [];
+      for (let token of residual.split(/\s+/).filter(Boolean)) {
+        token = token.replace(/^[./]+|[./]+$/g, "");
+        if (!token || stopEnglish.has(token)) continue;
+        if (/^[a-z0-9]/.test(token)) {
+          if (token.length < 2 && !/\d/.test(token)) continue;
+          plain.push({ weight: token.length >= 3 ? 1 : 0.5, variants: [token], matched: [token] });
+        } else if (/^[\u3400-\u9fff]+$/.test(token)) {
+          plain.push({ weight: token.length === 1 ? 0.55 : 1, variants: [token], matched: [token] });
+        } else if (token.length >= 2) {
+          plain.push({ weight: 0.75, variants: [token], matched: [token] });
+        }
+      }
+      concepts.push(...plain);
+      return { concepts, boosts, intentTerms, totalWeight: concepts.reduce((sum, item) => sum + item.weight, 0) };
+    };
+
+    const scoreAll = (analysis) => documents.map((doc) => {
+      let score = analysis.boosts.get(doc.id) || 0;
+      let matchedWeight = 0;
+      const matchedTerms = [];
+      let titleHit = 0;
+      for (const concept of analysis.concepts) {
+        let bestTitle = 0;
+        let bestContext = 0;
+        let bestBody = 0;
+        for (const term of concept.variants) {
+          const titleCount = countMatches(doc.titleNorm, term);
+          const contextCount = countMatches(doc.contextNorm, term);
+          const bodyCount = countMatches(doc.bodyNorm, term);
+          if (titleCount || contextCount || bodyCount) matchedTerms.push(term);
+          bestTitle = Math.max(bestTitle, titleCount);
+          bestContext = Math.max(bestContext, contextCount);
+          bestBody = Math.max(bestBody, bodyCount);
+        }
+        if (!bestTitle && !bestContext && !bestBody) continue;
+        matchedWeight += concept.weight;
+        const exactTitle = concept.variants.some((term) => doc.titleNorm === term);
+        const leadingTitle = concept.variants.some((term) => term.length >= 2 && doc.titleNorm.startsWith(term));
+        const titleScore = exactTitle ? 172 : leadingTitle ? 152 : bestTitle ? 112 + Math.min(bestTitle - 1, 3) * 5 : 0;
+        const contextScore = Math.min(bestContext, 3) * 5;
+        const chapterFactor = doc.type === "chapter" ? 0.42 : 1;
+        const bodyScore = bestBody ? (12 + Math.log2(1 + bestBody) * 8) * chapterFactor : 0;
+        score += (titleScore + contextScore + bodyScore) * concept.weight;
+        if (exactTitle) titleHit = Math.max(titleHit, 2);
+        else if (bestTitle) titleHit = Math.max(titleHit, 1);
+      }
+      return { doc, score, matchedWeight, matchedTerms, titleHit, boosted: analysis.boosts.has(doc.id) };
+    }).filter((item) => item.score > 0);
+
+    const chooseResults = (analysis) => {
+      const scored = scoreAll(analysis);
+      let matched = scored.filter((item) => {
+        if (item.boosted) return true;
+        if (!analysis.totalWeight) return false;
+        return item.matchedWeight / analysis.totalWeight >= 0.52;
+      });
+      let loose = false;
+      if (!matched.length) {
+        matched = scored.filter((item) => item.matchedWeight / Math.max(analysis.totalWeight, 1) >= 0.3);
+        loose = matched.length > 0;
+      }
+      matched.sort((left, right) => (
+        right.score - left.score ||
+        right.matchedWeight - left.matchedWeight ||
+        right.titleHit - left.titleHit ||
+        left.doc.order - right.doc.order
+      ));
+      return { matched, loose };
+    };
+
+    const pickSnippet = (doc, terms) => {
+      const body = doc.body || "";
+      let hit = null;
+      const unique = Array.from(new Set(terms.filter(Boolean))).sort((a, b) => b.length - a.length);
+      for (const term of unique) {
+        const position = doc.bodyNorm.indexOf(term);
+        if (position !== -1 && (hit === null || position < hit.position)) hit = { position, length: term.length };
+      }
+      if (!hit) return body.length > 112 ? `${body.slice(0, 112).trim()}…` : body;
+      let start = Math.max(0, hit.position - 30);
+      let end = Math.min(body.length, hit.position + hit.length + 86);
+      return `${start > 0 ? "…" : ""}${body.slice(start, end).trim()}${end < body.length ? "…" : ""}`;
+    };
+
+    const appendMarked = (container, text, terms) => {
+      const usable = Array.from(new Set(terms.filter((term) => term && term.length >= 2)))
+        .sort((a, b) => b.length - a.length).slice(0, 24);
+      if (!usable.length) {
+        container.textContent = text;
+        return;
+      }
+      const matcher = new RegExp(usable.map(escapeRegExp).join("|"), "gi");
+      let cursor = 0;
+      let found;
+      while ((found = matcher.exec(text)) !== null) {
+        if (found.index > cursor) container.append(document.createTextNode(text.slice(cursor, found.index)));
+        const mark = document.createElement("mark");
+        mark.textContent = found[0];
+        container.append(mark);
+        cursor = found.index + found[0].length;
+        if (found[0].length === 0) matcher.lastIndex += 1;
+      }
+      if (cursor < text.length) container.append(document.createTextNode(text.slice(cursor)));
     };
 
     const open = () => {
@@ -196,12 +323,105 @@
       if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(start);
       else start();
     };
+
+    const syncAddress = () => {
+      if (!input) return;
+      try {
+        const url = new URL(window.location.href);
+        const value = input.value.trim();
+        if (value) url.searchParams.set("q", value.slice(0, 160));
+        else url.searchParams.delete("q");
+        window.history.replaceState(window.history.state, "", url.href);
+      } catch (error) {
+        // A local file or an embedded preview may not allow history updates.
+      }
+    };
+
+    const render = () => {
+      if (!input || !results) return;
+      const query = normalize(input.value);
+      clearResults();
+      if (!query) {
+        if (meta) meta.textContent = originalMeta;
+        return;
+      }
+      const analysis = analyze(input.value);
+      const { matched, loose } = chooseResults(analysis);
+      const shown = matched.slice(0, maxResults);
+      if (meta) {
+        meta.textContent = !matched.length
+          ? "没有找到相关内容"
+          : `${loose ? "相关推荐" : "找到"} ${matched.length} 条${loose ? "，可换个更具体的说法" : "相关内容"}${matched.length > shown.length ? `，显示前 ${shown.length} 条` : ""}`;
+      }
+      if (!matched.length) {
+        const empty = document.createElement("div");
+        empty.className = "search-empty";
+        const title = document.createElement("strong");
+        title.textContent = "没有找到相关内容";
+        const hint = document.createElement("span");
+        hint.textContent = "换个说法试试：可以搜工具名、功能或报错，也可以直接输入一句问题。";
+        empty.append(title, hint);
+        results.append(empty);
+        return;
+      }
+      shown.forEach((item) => {
+        const { doc } = item;
+        const link = document.createElement("a");
+        link.className = "search-result";
+        const supportTarget = doc.type === "support" ? document.getElementById("support-dialog") : null;
+        const supportUsable = Boolean(supportTarget && typeof supportTarget.showModal === "function");
+        link.href = supportTarget
+          ? `${isNotes ? "index.html" : ""}#support`
+          : doc.type === "site"
+            ? `${isNotes ? "index.html" : ""}#${doc.id}`
+            : `${isNotes ? "" : "notes.html"}#${doc.id}`;
+        const number = document.createElement("span");
+        number.className = "result-no";
+        number.textContent = doc.type === "chapter" ? `CH.${doc.no}` : doc.no;
+        const copy = document.createElement("span");
+        copy.className = "result-copy";
+        const title = document.createElement("span");
+        title.className = "result-title";
+        const highlightTerms = [...item.matchedTerms, ...analysis.intentTerms];
+        appendMarked(title, doc.title, highlightTerms);
+        const context = document.createElement("span");
+        context.className = "result-context";
+        appendMarked(context, pickSnippet(doc, highlightTerms), highlightTerms);
+        copy.append(title, context);
+        const arrow = document.createElement("span");
+        arrow.className = "result-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+        link.append(number, copy, arrow);
+        link.addEventListener("click", (event) => {
+          if (supportUsable) {
+            event.preventDefault();
+            dialog.close();
+            supportTarget.showModal();
+            const closeButton = supportTarget.querySelector("[data-support-close]");
+            if (closeButton) closeButton.focus();
+            return;
+          }
+          dialog.close();
+        });
+        results.append(link);
+      });
+    };
+
     document.querySelectorAll("[data-search-open]").forEach((button) => button.addEventListener("click", open));
     dialog.querySelectorAll("[data-search-close]").forEach((button) => button.addEventListener("click", () => dialog.close()));
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
-    if (input) input.addEventListener("input", render);
+    if (input) {
+      input.addEventListener("input", () => {
+        render();
+        syncAddress();
+      });
+    }
+    const initialQuery = (new URLSearchParams(window.location.search).get("q") || "").trim().slice(0, 160);
+    if (initialQuery && input) input.value = initialQuery;
+    if (initialQuery) open();
   }
 
   /* ---------- Donation shortcuts for the upstream tool projects ---------- */
