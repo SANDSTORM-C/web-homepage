@@ -13,18 +13,26 @@
   <meta property="og:image" content="og.png">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="app.css">
+  <script>
+    (() => {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (!nav || nav.type === "navigate") document.documentElement.classList.add("is-arriving");
+    })();
+  </script>
   <script src="search-index.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body class="home-page">
   <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="page-transition" aria-hidden="true"><div class="transition-mark"><span class="transition-dots"><i></i><i></i><i></i><i></i><i></i></span><span class="transition-label">正在打开</span></div></div>
   <div class="app">
     <header class="app-header">
       <div class="header-row">
         <div><p class="mono-kicker">ANDROID PRIVACY <span aria-hidden="true">/</span> 公开资料</p><h1>隐私实践笔记</h1></div>
         <div class="header-actions">
           <button class="icon-button" type="button" data-search-open aria-label="搜索笔记"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg></button>
-          <a class="icon-button" href="https://github.com/SANDSTORM-C/web-homepage" target="_blank" rel="noopener noreferrer" aria-label="查看本站源码（GitHub，新窗口打开）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5l-3 14"/></svg></a>
+          <button class="icon-button" type="button" data-support-open title="给提到的工具项目捐款" aria-label="给提到的工具项目捐款" aria-haspopup="dialog" aria-controls="support-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2S4.6 15.8 4.6 10a4.3 4.3 0 0 1 7.4-2.9 4.3 4.3 0 0 1 7.4 2.9c0 5.8-7.4 10.2-7.4 10.2Z"/></svg></button>
         </div>
       </div>
       <p class="header-sub">写给国产定制 Android 用户。工具、边界、清理与回滚，无需 root，无需刷机。</p>
@@ -101,7 +109,7 @@
             </ul>
           </section>
         </div>
-        <p class="scope-source">以上要点摘录并概括自 <a href="https://github.com/SANDSTORM-C/android-privacy" target="_blank" rel="noopener noreferrer">android-privacy 仓库的公开 README</a>。具体操作、风险与适用范围，以原文为准。</p>
+        <p class="scope-source">以上要点摘录并概括自 android-privacy 仓库的公开 README。具体操作、风险与适用范围，以原文为准。</p>
       </section>
 
       <section class="sheet" id="domain" aria-labelledby="domain-title">
@@ -133,6 +141,47 @@
     </label>
     <p class="search-meta" id="search-meta">可搜索 13 个章节与 38 个小节标题。</p>
     <div class="search-results" id="search-results" role="region" aria-live="polite" aria-label="搜索结果"></div>
+  </div>
+</dialog>
+<dialog class="support-dialog" id="support-dialog" aria-labelledby="support-title">
+  <div class="support-panel">
+    <div class="search-head">
+      <div><p class="mono-kicker">SUPPORT / UPSTREAM TOOLS</p><h2 id="support-title">给提到的工具项目捐款</h2></div>
+      <button class="icon-button search-close" type="button" data-support-close aria-label="关闭捐款信息"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="support-intro">这里只汇总前面提到的四个工具项目的公开捐助入口。本站不代收、不代转，也不记录你的去向。</p>
+    <div class="support-list">
+      <section class="support-item">
+        <div class="support-item-head"><h3>Canta</h3><span class="mono">OFFICIAL FUNDING</span></div>
+        <p>项目的 README 与 GitHub Funding 配置给出的官方入口。</p>
+        <div class="support-links">
+          <a class="support-link" href="https://www.paypal.com/donate/?hosted_button_id=FD4R46ZZ5EWME" target="_blank" rel="noopener noreferrer">PayPal 捐赠 <span aria-hidden="true">↗</span></a>
+          <a class="support-link is-quiet" href="https://github.com/sponsors/samolego" target="_blank" rel="noopener noreferrer">GitHub Sponsors <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="support-item">
+        <div class="support-item-head"><h3>Dhizuku</h3><span class="mono">OFFICIAL FUNDING</span></div>
+        <p>项目官方捐赠文档列有支付宝、微信与 Binance 等方式。</p>
+        <div class="support-links">
+          <a class="support-link" href="https://github.com/iamr0s/Dhizuku/blob/main/docs/DONATE_zh_Hans.md" target="_blank" rel="noopener noreferrer">官方捐赠说明 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="support-item">
+        <div class="support-item-head"><h3>Shizuku</h3><span class="mono">NO PUBLIC LINK</span></div>
+        <p>截至 2026-12-17，项目文档与官网未列出公开捐助入口。</p>
+        <div class="support-links">
+          <a class="support-link is-quiet" href="https://github.com/RikkaApps/Shizuku" target="_blank" rel="noopener noreferrer">上游项目 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="support-item">
+        <div class="support-item-head"><h3>InstallerX Revived</h3><span class="mono">NO PUBLIC LINK</span></div>
+        <p>截至 2026-12-17，项目文档与官网未列出公开捐助入口。</p>
+        <div class="support-links">
+          <a class="support-link is-quiet" href="https://github.com/wxxsfxyzm/InstallerX-Revived" target="_blank" rel="noopener noreferrer">上游项目 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </div>
+    <p class="support-foot">核对日期 2026-12-17。捐赠与收款均由各项目自行处理；入口可能变动，请以官方页面为准。</p>
   </div>
 </dialog>
 </body>

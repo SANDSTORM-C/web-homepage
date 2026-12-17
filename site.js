@@ -1,6 +1,19 @@
 /* Monochrome interface: dot-matrix tiles, search, copy, reading aids. */
 (() => {
   const root = document.documentElement;
+  const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const reducedMotion = () => Boolean(motionQuery && motionQuery.matches);
+
+  // The head adds .is-arriving before first paint; release it after the page has painted once.
+  if (root.classList.contains("is-arriving")) {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => root.classList.remove("is-arriving"));
+    });
+  }
+  window.addEventListener("pageshow", (event) => {
+    root.classList.remove("is-leaving");
+    if (event.persisted) root.classList.remove("is-arriving");
+  });
 
   /* ---------- Dot-matrix displays ---------- */
   const GLYPHS = {
@@ -43,8 +56,8 @@
     const startX = (w - cell * columns) / 2;
     const startY = (h - cell * 7) / 2;
     const paper = Boolean(canvas.closest(".widget-paper"));
-    const lit = paper ? "#080808" : "#f5f5f2";
-    const off = paper ? "#c9c9c6" : "#303030";
+    const lit = paper ? "#080808" : "#f2f2f2";
+    const off = paper ? "#bcbcbc" : "#2a2a2a";
 
     let x = 0;
     chars.forEach((ch, index) => {
@@ -191,6 +204,26 @@
     if (input) input.addEventListener("input", render);
   }
 
+  /* ---------- Donation shortcuts for the upstream tool projects ---------- */
+  const supportDialog = document.getElementById("support-dialog");
+  if (supportDialog && typeof supportDialog.showModal === "function") {
+    const openSupport = () => {
+      if (supportDialog.open) return;
+      supportDialog.showModal();
+      const closeButton = supportDialog.querySelector("[data-support-close]");
+      if (closeButton) closeButton.focus();
+    };
+    document.querySelectorAll("[data-support-open]").forEach((button) => {
+      button.addEventListener("click", openSupport);
+    });
+    supportDialog.querySelectorAll("[data-support-close]").forEach((button) => {
+      button.addEventListener("click", () => supportDialog.close());
+    });
+    supportDialog.addEventListener("click", (event) => {
+      if (event.target === supportDialog) supportDialog.close();
+    });
+  }
+
   /* ---------- Copy button, with a non-secure fallback ---------- */
   document.querySelectorAll(".code-shell").forEach((shell) => {
     const code = shell.querySelector("pre.code-block code");
@@ -231,6 +264,54 @@
         button.classList.remove("is-copied");
       }, 1800);
     });
+  });
+
+  /* ---------- Page transitions and consistent in-page scrolling ---------- */
+  const transitionLabel = document.querySelector(".transition-label");
+  const canonicalPath = (pathname) => pathname.replace(/\/index\.html$/, "/");
+  let leaving = false;
+
+  const scrollToDestination = (url) => {
+    const id = url.hash ? decodeURIComponent(url.hash.slice(1)) : "";
+    const target = id ? document.getElementById(id) : null;
+    if (url.href !== window.location.href) window.history.pushState({}, "", url.href);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (!id) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest ? event.target.closest("a[href]") : null;
+    if (!link || link.hasAttribute("download")) return;
+    if (link.target && link.target.toLowerCase() !== "_self") return;
+
+    let url;
+    try {
+      url = new URL(link.href, window.location.href);
+    } catch (error) {
+      return;
+    }
+    if (url.origin !== window.location.origin || reducedMotion()) return;
+
+    const samePage = canonicalPath(url.pathname) === canonicalPath(window.location.pathname)
+      && url.search === window.location.search;
+    if (samePage) {
+      event.preventDefault();
+      scrollToDestination(url);
+      return;
+    }
+
+    event.preventDefault();
+    if (leaving) return;
+    leaving = true;
+    if (transitionLabel) {
+      transitionLabel.textContent = canonicalPath(url.pathname).endsWith("/notes.html") ? "打开笔记" : "返回概览";
+    }
+    root.classList.add("is-leaving");
+    window.setTimeout(() => window.location.assign(url.href), 320);
   });
 
   /* ---------- Bottom navigation: follow in-page tab destinations ---------- */
