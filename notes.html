@@ -12,16 +12,27 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="og.png">
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=20261217-2">
   <script>
     (() => {
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-      if (!nav || nav.type === "navigate") document.documentElement.classList.add("is-arriving");
+      if (nav && nav.type !== "navigate") return;
+      const root = document.documentElement;
+      root.classList.add("is-arriving");
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        root.classList.remove("is-arriving");
+      };
+      requestAnimationFrame(() => requestAnimationFrame(release));
+      window.addEventListener("load", () => setTimeout(release, 250), { once: true });
+      setTimeout(release, 1400);
     })();
   </script>
-  <script src="search-index.js" defer></script>
-  <script src="site.js" defer></script>
+  <script src="search-index.js?v=20261217-2" defer></script>
+  <script src="site.js?v=20261217-2" defer></script>
 </head>
 <body class="notes-page">
   <a class="skip-link" href="#note-content">跳到笔记正文</a>
