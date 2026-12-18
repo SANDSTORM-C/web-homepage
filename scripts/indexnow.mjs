@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /* Tell IndexNow that the two public pages changed. The key is public by design. */
 
-const HOST = "overdose.cmd.page";
+const HOST = "sandstorm-c.github.io";
+const SITE_PATH = "/web-homepage/";
 const ORIGIN = `https://${HOST}`;
+const SITE_URL = `${ORIGIN}${SITE_PATH}`;
 const KEY = "bd179d5874cd37318bd1c5ea966947d2";
-const URLS = [`${ORIGIN}/`, `${ORIGIN}/notes.html`];
-const KEY_LOCATION = `${ORIGIN}/${KEY}.txt`;
+const URLS = [SITE_URL, `${SITE_URL}notes.html`];
+const KEY_LOCATION = `${SITE_URL}${KEY}.txt`;
 const ENDPOINT = process.env.INDEXNOW_ENDPOINT || "https://api.indexnow.org/indexnow";
 const DRY_RUN = process.argv.includes("--dry-run");
 const payload = { host: HOST, key: KEY, keyLocation: KEY_LOCATION, urlList: URLS };

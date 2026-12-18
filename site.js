@@ -675,7 +675,7 @@
     };
     if (isHome) {
       // Tools sit between overview and scope and belong to the overview tab.
-      const spySections = ["overview", "scope", "domain"].map((id) => ({
+      const spySections = ["overview", "scope"].map((id) => ({
         element: document.getElementById(id),
         link: id === "overview" ? tabForHash.get("") : tabForHash.get(`#${id}`),
       })).filter((section) => section.element && section.link);

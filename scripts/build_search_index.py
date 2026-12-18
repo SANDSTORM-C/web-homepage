@@ -183,7 +183,6 @@ def main() -> None:
     for page_id, title, context in (
         ("overview", "站点与适用范围", "主页概要"),
         ("scope", "风险边界：可以预防与无法解决", "主页边界"),
-        ("domain", "域名与站点声明", "关于本站"),
     ):
         page_node = index_root.xpath(f"//*[@id='{page_id}']")
         if page_node:
@@ -201,7 +200,7 @@ def main() -> None:
     lexicon = json.loads(LEXICON.read_text(encoding="utf-8"))
     payload = {
         "version": 2,
-        "updated": "2026-12-17",
+        "updated": "2026-12-18",
         "docs": docs,
         "lexicon": lexicon,
     }
