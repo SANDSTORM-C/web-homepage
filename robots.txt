@@ -4,4 +4,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sandstorm-c.github.io/web-homepage/sitemap.xml
+Sitemap: https://privacy.localhost.cc/sitemap.xml

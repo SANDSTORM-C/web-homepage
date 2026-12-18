@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /* Tell IndexNow that the two public pages changed. The key is public by design. */
 
-const HOST = "sandstorm-c.github.io";
-const SITE_PATH = "/web-homepage/";
+const HOST = "privacy.localhost.cc";
 const ORIGIN = `https://${HOST}`;
-const SITE_URL = `${ORIGIN}${SITE_PATH}`;
+const SITE_URL = `${ORIGIN}/`;
 const KEY = "bd179d5874cd37318bd1c5ea966947d2";
 const URLS = [SITE_URL, `${SITE_URL}notes.html`];
 const KEY_LOCATION = `${SITE_URL}${KEY}.txt`;

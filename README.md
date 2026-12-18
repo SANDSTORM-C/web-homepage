@@ -1,6 +1,6 @@
 # Android 隐私实践笔记
 
-[`sandstorm-c.github.io/web-homepage/`](https://sandstorm-c.github.io/web-homepage/) 的静态主页，收录 13 章 Android 隐私实践笔记。
+[`privacy.localhost.cc`](https://privacy.localhost.cc/) 的静态主页，收录 13 章 Android 隐私实践笔记。
 
 ## 页面内容
 
@@ -42,6 +42,7 @@ python -m http.server 8000
 - `favicon.png`：浏览器标签页图标
 - `robots.txt`：欢迎所有爬虫抓取，不设禁止路径或抓取延迟，并指向站点地图
 - `sitemap.xml`：首页与笔记全文两个规范地址
+- `CNAME`：GitHub Pages 自定义域名 `privacy.localhost.cc`
 - `bd179d5874cd37318bd1c5ea966947d2.txt`：IndexNow 公开验证文件
 - `scripts/indexnow.mjs`：向 IndexNow 提交首页与笔记页；`.github/workflows/indexnow.yml` 会在相关内容推送到 `main` 后自动执行
 

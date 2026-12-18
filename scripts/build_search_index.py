@@ -200,7 +200,7 @@ def main() -> None:
     lexicon = json.loads(LEXICON.read_text(encoding="utf-8"))
     payload = {
         "version": 2,
-        "updated": "2026-12-18",
+        "updated": "2026-12-19",
         "docs": docs,
         "lexicon": lexicon,
     }
