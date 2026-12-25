@@ -242,7 +242,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .toc a.is-active .toc-num { color: var(--ink); }
 
 /* Desktop directory */
-.reader-aside .toc { display: flex; flex-direction: column; max-height: calc(100dvh - 120px - env(safe-area-inset-bottom)); }
+.reader-aside .toc { display: flex; flex-direction: column; max-height: calc(100dvh - 2 * (94px + env(safe-area-inset-bottom))); }
 .toc-heading, .toc-search { display: flex; align-items: center; gap: 12px; padding-inline: 13px; }
 .toc-heading { margin: 0 0 12px; min-height: 48px; font-size: 16px; font-weight: 500; color: var(--ink); }
 .toc-heading span { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); }
@@ -507,7 +507,7 @@ html.is-leaving { cursor: progress; }
     --page-start: max(var(--rail-width) + 4vw, (100% - var(--page-width)) / 2);
   }
   .notes-page::after { display: none; }
-  .notes-page .tabbar { position: static; width: 100%; margin-top: 12px; transform: none; }
+  .notes-page .tabbar { left: var(--pad); width: var(--rail-width); transform: none; }
   .app--reader { padding-bottom: 48px; }
   .app--reader .reader-header {
     margin-left: var(--page-start); width: auto; max-width: var(--page-width); padding-top: 34px;
