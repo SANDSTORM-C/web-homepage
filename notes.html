@@ -40,7 +40,7 @@
   <meta name="twitter:image:alt" content="隐私实践笔记：写给国产定制 Android 用户的隐私指南">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://privacy.localhost.cc/notes.html#article","url":"https://privacy.localhost.cc/notes.html","mainEntityOfPage":{"@id":"https://privacy.localhost.cc/notes.html#webpage"},"headline":"Android 隐私实践笔记","alternativeHeadline":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","name":"对于仍然坚持使用国产手机者的建议","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","inLanguage":"zh-CN","dateModified":"2026-12-17","wordCount":11930,"isAccessibleForFree":true,"articleSection":"Android 隐私与系统组件","keywords":["国产手机隐私","Android 隐私实践笔记","免 root 卸载预装应用","Shizuku 教程","Canta 使用教程","InstallerX Revived","Dhizuku","输入法隐私","关闭系统更新","网络层拦截","安卓回滚"],"about":["Android","隐私保护","系统组件","国产定制 ROM"],"mentions":[{"@type":"SoftwareApplication","name":"Shizuku","url":"https://github.com/RikkaApps/Shizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Canta","url":"https://github.com/samolego/Canta","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"InstallerX Revived","url":"https://github.com/wxxsfxyzm/InstallerX-Revived","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Dhizuku","url":"https://github.com/iamr0s/Dhizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"}],"audience":{"@type":"Audience","audienceType":"国产定制 Android 用户"},"author":{"@id":"https://privacy.localhost.cc/#publisher"},"publisher":{"@id":"https://privacy.localhost.cc/#publisher"},"isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"image":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebPage","@id":"https://privacy.localhost.cc/notes.html#webpage","url":"https://privacy.localhost.cc/notes.html","name":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"inLanguage":"zh-CN","dateModified":"2026-12-17","breadcrumb":{"@id":"https://privacy.localhost.cc/notes.html#breadcrumb"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebSite","@id":"https://privacy.localhost.cc/#website","name":"隐私实践笔记","alternateName":"Android 隐私实践笔记","url":"https://privacy.localhost.cc/","inLanguage":"zh-CN","publisher":{"@id":"https://privacy.localhost.cc/#publisher"}},{"@type":"BreadcrumbList","@id":"https://privacy.localhost.cc/notes.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"项目主页","item":"https://privacy.localhost.cc/"},{"@type":"ListItem","position":2,"name":"Android 隐私实践笔记","item":"https://privacy.localhost.cc/notes.html"}]},{"@type":"Organization","@id":"https://privacy.localhost.cc/#publisher","name":"隐私实践笔记","url":"https://privacy.localhost.cc/","logo":{"@type":"ImageObject","url":"https://privacy.localhost.cc/favicon.png"}}]}</script>
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="app.css?v=20261225-2">
+  <link rel="stylesheet" href="app.css?v=20261225-3">
   <script>
     (() => {
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -59,7 +59,7 @@
       setTimeout(release, 1400);
     })();
   </script>
-  <script src="search-index.js?v=20261225-1" defer></script>
+  <script src="search-index.js?v=20261225-3" defer></script>
   <script src="site.js?v=20261225-2" defer></script>
 </head>
 <body class="notes-page">
@@ -86,31 +86,34 @@
 
     <div class="reader-shell" id="note-content" tabindex="-1">
       <div class="reader-layout">
-        <aside class="reader-aside">
-          <nav class="toc" aria-label="章节导航">
-            <h2 class="toc-heading">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg>
-              笔记目录 <span>13 章</span>
-            </h2>
-            <ol><li><a href="#section-01"><span class="toc-num">01</span><span>能与不能</span></a></li>
-<li><a href="#section-02"><span class="toc-num">02</span><span>准备</span></a></li>
-<li><a href="#section-03"><span class="toc-num">03</span><span>Shizuku</span></a></li>
-<li><a href="#section-04"><span class="toc-num">04</span><span>Canta</span></a></li>
-<li><a href="#section-05"><span class="toc-num">05</span><span>输入法</span></a></li>
-<li><a href="#section-06"><span class="toc-num">06</span><span>InstallerX Revived</span></a></li>
-<li><a href="#section-07"><span class="toc-num">07</span><span>Dhizuku</span></a></li>
-<li><a href="#section-08"><span class="toc-num">08</span><span>OTA</span></a></li>
-<li><a href="#section-09"><span class="toc-num">09</span><span>值得处理</span></a></li>
-<li><a href="#section-10"><span class="toc-num">10</span><span>网络层</span></a></li>
-<li><a href="#section-11"><span class="toc-num">11</span><span>一套可执行的顺序</span></a></li>
-<li><a href="#section-12"><span class="toc-num">12</span><span>回滚</span></a></li>
-<li><a href="#section-13"><span class="toc-num">13</span><span>结语</span></a></li></ol>
-            <button class="toc-search" type="button" data-search-open aria-keyshortcuts="/" aria-haspopup="dialog" aria-label="搜索笔记">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg>
-              搜索笔记 <kbd>/</kbd>
-            </button>
-          </nav>
-        </aside>
+        <div class="reader-rail">
+          <aside class="reader-aside">
+            <nav class="toc" aria-label="章节导航">
+              <h2 class="toc-heading">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg>
+                笔记目录 <span>13 章</span>
+              </h2>
+              <ol><li><a href="#section-01"><span class="toc-num">01</span><span>能与不能</span></a></li>
+  <li><a href="#section-02"><span class="toc-num">02</span><span>准备</span></a></li>
+  <li><a href="#section-03"><span class="toc-num">03</span><span>Shizuku</span></a></li>
+  <li><a href="#section-04"><span class="toc-num">04</span><span>Canta</span></a></li>
+  <li><a href="#section-05"><span class="toc-num">05</span><span>输入法</span></a></li>
+  <li><a href="#section-06"><span class="toc-num">06</span><span>InstallerX Revived</span></a></li>
+  <li><a href="#section-07"><span class="toc-num">07</span><span>Dhizuku</span></a></li>
+  <li><a href="#section-08"><span class="toc-num">08</span><span>OTA</span></a></li>
+  <li><a href="#section-09"><span class="toc-num">09</span><span>值得处理</span></a></li>
+  <li><a href="#section-10"><span class="toc-num">10</span><span>网络层</span></a></li>
+  <li><a href="#section-11"><span class="toc-num">11</span><span>一套可执行的顺序</span></a></li>
+  <li><a href="#section-12"><span class="toc-num">12</span><span>回滚</span></a></li>
+  <li><a href="#section-13"><span class="toc-num">13</span><span>结语</span></a></li></ol>
+              <button class="toc-search" type="button" data-search-open aria-keyshortcuts="/" aria-haspopup="dialog" aria-label="搜索笔记">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg>
+                搜索笔记 <kbd>/</kbd>
+              </button>
+            </nav>
+          </aside>
+          <nav class="tabbar" aria-label="主要导航"><a class="tab" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/></svg><span>概览</span></a><a class="tab" href="index.html#scope"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 6.4v5c0 4.2-2.8 7-7 9.1-4.2-2.1-7-4.9-7-9.1v-5l7-2.9Z"/><path d="M9 12h6"/></svg><span>边界</span></a><a class="tab is-active" href="notes.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C9.8 5.1 7.1 4.8 4.5 5.6v12.1c2.6-.8 5.3-.5 7.5 1 2.2-1.5 4.9-1.8 7.5-1V5.6c-2.6-.8-5.3-.5-7.5 1Z"/><path d="M12 6.6v12.1"/></svg><span>笔记</span></a></nav>
+        </div>
         <article class="note-body" aria-labelledby="note-title">
           <details class="toc-mobile">
             <summary><span>笔记目录</span><span class="toc-summary-note">13 章 · 38 节 · 18 处代码</span></summary>
@@ -1123,14 +1126,13 @@ adb shell pm enable com.android.updater
           </section>
 
           <div class="article-end">
-            <div><span class="label">END OF NOTE</span><p>以上为笔记全文。技术步骤与风险提示均来自原始 README，本站仅作阅读排版。</p></div>
+            <div><span class="label">END OF NOTE</span><p>已到笔记末尾。</p></div>
             <a class="pill pill-light" href="index.html">返回项目概览 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           </div>
         </article>
       </div>
     </div>
   </div>
-  <nav class="tabbar" aria-label="主要导航"><a class="tab" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/></svg><span>概览</span></a><a class="tab" href="index.html#scope"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 6.4v5c0 4.2-2.8 7-7 9.1-4.2-2.1-7-4.9-7-9.1v-5l7-2.9Z"/><path d="M9 12h6"/></svg><span>边界</span></a><a class="tab is-active" href="notes.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C9.8 5.1 7.1 4.8 4.5 5.6v12.1c2.6-.8 5.3-.5 7.5 1 2.2-1.5 4.9-1.8 7.5-1V5.6c-2.6-.8-5.3-.5-7.5 1Z"/><path d="M12 6.6v12.1"/></svg><span>笔记</span></a></nav>
   <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
   <div class="search-panel">
     <div class="search-head">
