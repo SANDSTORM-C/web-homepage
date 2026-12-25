@@ -799,9 +799,12 @@
       if (active) {
         link.setAttribute("aria-current", "location");
         if (summaryNote) summaryNote.textContent = Array.from(link.children, (span) => span.textContent).join(" · ");
-        const aside = link.closest(".reader-aside");
-        if (aside && aside.clientHeight && !aside.contains(document.activeElement)) {
-          aside.scrollTop = link.offsetTop - aside.clientHeight / 2;
+        const list = link.closest(".reader-aside ol");
+        if (list && list.clientHeight && !list.contains(document.activeElement)) {
+          const top = link.offsetTop;
+          const bottom = top + link.offsetHeight;
+          if (top < list.scrollTop) list.scrollTop = top;
+          else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
         }
       } else link.removeAttribute("aria-current");
     });
@@ -813,6 +816,10 @@
     }
   };
   window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule, { passive: true });
+  window.addEventListener("resize", () => {
+    // Recheck the visible range when switching between mobile and desktop.
+    lastChapter = undefined;
+    schedule();
+  }, { passive: true });
   update();
 })();
