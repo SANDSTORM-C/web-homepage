@@ -27,7 +27,7 @@
   <meta name="twitter:image:alt" content="隐私实践笔记：写给国产定制 Android 用户的隐私指南">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://privacy.localhost.cc/#website","name":"隐私实践笔记","alternateName":"Android 隐私实践笔记","url":"https://privacy.localhost.cc/","description":"写给国产定制 Android 用户的隐私指南：用 Shizuku、Canta、InstallerX Revived 与 Dhizuku 清理预装应用、管理权限、更换输入法、关闭 OTA 更新与网络上报，并附风险边界和回滚方式。无需 root，无需刷机。","inLanguage":"zh-CN","publisher":{"@id":"https://privacy.localhost.cc/#publisher"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://privacy.localhost.cc/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://privacy.localhost.cc/#webpage","url":"https://privacy.localhost.cc/","name":"国产手机隐私指南：免 root 卸载预装、去广告与 OTA","description":"写给国产定制 Android 用户的隐私指南：用 Shizuku、Canta、InstallerX Revived 与 Dhizuku 清理预装应用、管理权限、更换输入法、关闭 OTA 更新与网络上报，并附风险边界和回滚方式。无需 root，无需刷机。","isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"inLanguage":"zh-CN","dateModified":"2026-12-17","keywords":["国产手机隐私","Android 隐私保护","免 root 卸载预装应用","安卓去广告","Shizuku 教程","Canta 教程","输入法隐私","关闭系统更新","网络层拦截","回滚"],"primaryImageOfPage":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"Organization","@id":"https://privacy.localhost.cc/#publisher","name":"隐私实践笔记","url":"https://privacy.localhost.cc/","logo":{"@type":"ImageObject","url":"https://privacy.localhost.cc/favicon.png"}}]}</script>
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="app.css?v=20261225-1">
+  <link rel="stylesheet" href="app.css?v=20261225-3">
   <script>
     (() => {
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -46,7 +46,7 @@
       setTimeout(release, 1400);
     })();
   </script>
-  <script src="search-index.js?v=20261225-1" defer></script>
+  <script src="search-index.js?v=20261225-3" defer></script>
   <script src="site.js?v=20261225-1" defer></script>
 </head>
 <body class="home-page">
@@ -72,7 +72,7 @@
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="home-title">
         <div class="hero-copy">
-          <p class="mono-kicker">FIELD NOTES <span aria-hidden="true">/</span> 公开资料</p>
+          <p class="mono-kicker">FIELD NOTES <span aria-hidden="true">/</span> 实践指南</p>
           <h1 id="home-title">隐私实践笔记</h1>
           <p class="header-sub">写给国产定制 Android 用户的隐私指南。无需 root 或刷机，了解如何清理预装、管理权限和回滚。</p>
           <div class="primary-actions">
@@ -127,7 +127,7 @@
         <header class="section-head"><p class="mono-kicker">03 / TOOL INDEX</p><h2 id="tools-title">工具索引</h2></header>
         <article class="widget tools-widget">
           <ol class="tool-list"><li><a class="tool-row" href="https://github.com/RikkaApps/Shizuku" target="_blank" rel="noopener noreferrer" aria-label="Shizuku，免 root 调用系统 API（GitHub，新窗口打开）"><span class="tool-num">(01)</span><span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="m8.2 9.2 2.8 2.8-2.8 2.8M12.6 14.8h3.2"/></svg></span><span class="tool-copy"><span class="tool-name">Shizuku</span><span class="tool-desc">免 root 调用系统 API</span></span><span class="arrow" aria-hidden="true">↗</span></a></li><li><a class="tool-row" href="https://github.com/samolego/Canta" target="_blank" rel="noopener noreferrer" aria-label="Canta，冻结、清理预装应用的图形界面（GitHub，新窗口打开）"><span class="tool-num">(02)</span><span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M4.6 7.7l14.8 8.6M19.4 7.7 4.6 16.3M9.3 4.3l2.7 1.7 2.7-1.7M9.3 19.7l2.7-1.7 2.7 1.7"/></svg></span><span class="tool-copy"><span class="tool-name">Canta</span><span class="tool-desc">冻结、清理预装应用的图形界面</span></span><span class="arrow" aria-hidden="true">↗</span></a></li><li><a class="tool-row" href="https://github.com/wxxsfxyzm/InstallerX-Revived" target="_blank" rel="noopener noreferrer" aria-label="InstallerX Revived，替代厂商安装器的安装界面（GitHub，新窗口打开）"><span class="tool-num">(03)</span><span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 7.8v8.4m-3.1-3.2L12 16.1l3.1-3.1"/></svg></span><span class="tool-copy"><span class="tool-name">InstallerX Revived</span><span class="tool-desc">替代厂商安装器的安装界面</span></span><span class="arrow" aria-hidden="true">↗</span></a></li><li><a class="tool-row" href="https://github.com/iamr0s/Dhizuku" target="_blank" rel="noopener noreferrer" aria-label="Dhizuku，以 Device Owner 身份管理设备（GitHub，新窗口打开）"><span class="tool-num">(04)</span><span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 6.4v5c0 4.2-2.8 7-7 9.1-4.2-2.1-7-4.9-7-9.1v-5l7-2.9Z"/><circle cx="12" cy="10.6" r="1.7"/><path d="M8.9 16c.4-1.6 1.6-2.5 3.1-2.5s2.7.9 3.1 2.5"/></svg></span><span class="tool-copy"><span class="tool-name">Dhizuku</span><span class="tool-desc">以 Device Owner 身份管理设备</span></span><span class="arrow" aria-hidden="true">↗</span></a></li></ol>
-          <p class="tool-foot">项目原文提到的工具。名称为各项目官方仓库，链接在新窗口打开。</p>
+          <p class="tool-foot">点击工具名称，在新窗口打开项目的官方仓库。</p>
         </article>
       </section>
 
@@ -155,12 +155,11 @@
             </ul>
           </section>
         </div>
-        <p class="scope-source">以上要点摘录并概括自 android-privacy 仓库的公开 README。具体操作、风险与适用范围，以原文为准。</p>
       </section>
 
     </main>
     <footer class="app-footer">
-  <div class="footer-top"><span class="footer-brandline">PRIVACY.LOCALHOST.CC</span><p class="footer-note">公开资料 · 仅供查阅与核验</p></div>
+  <div class="footer-top"><span class="footer-brandline">PRIVACY.LOCALHOST.CC</span><p class="footer-note">Android 隐私实践笔记</p></div>
   <p class="footer-note">资料核对 2026-12-16 · 具体操作以本机与上游说明为准。</p>
 </footer>
   </div>

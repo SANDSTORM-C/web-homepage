@@ -66,7 +66,7 @@ button { -webkit-tap-highlight-color: transparent; }
   overflow-wrap: anywhere;
 }
 .app { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 var(--pad) 132px; }
-.app--reader { max-width: 1120px; }
+.app--reader { max-width: none; }
 
 /* Circle controls */
 .header-actions, .toolbar-actions { display: flex; gap: 8px; flex: none; }
@@ -182,8 +182,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .scope-list li > div { min-width: 0; }
 .scope-list strong { display: block; color: var(--text); font-weight: 400; font-size: 15px; line-height: 1.65; }
 .scope-list .scope-detail { display: block; margin-top: 3px; color: var(--ink-2); font-size: 12.5px; line-height: 1.6; }
-.scope-source { margin: 14px 2px 0; color: var(--ink-3); font-size: 12px; line-height: 1.75; }
-.scope-source a { color: var(--ink-2); text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
 
 .app-footer { margin-top: 54px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 12px; line-height: 1.8; }
 .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
@@ -236,6 +234,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .reading-progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 60; background: var(--rule); pointer-events: none; }
 .reading-progress i { display: block; width: 100%; height: 100%; background: var(--paper); transform: scaleX(0); transform-origin: left center; }
 .reader-shell { margin-top: 36px; outline: none; }
+.reader-rail { display: contents; }
 .reader-aside { display: none; }
 .toc ol { margin: 0; padding: 0; list-style: none; }
 .toc a { position: relative; display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 14px; line-height: 1.4; text-decoration: none; }
@@ -243,7 +242,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .toc a.is-active .toc-num { color: var(--ink); }
 
 /* Desktop directory */
-.reader-aside .toc { display: flex; flex-direction: column; max-height: calc(100dvh - 120px); }
+.reader-aside .toc { display: flex; flex-direction: column; max-height: calc(100dvh - 120px - env(safe-area-inset-bottom)); }
 .toc-heading, .toc-search { display: flex; align-items: center; gap: 12px; padding-inline: 13px; }
 .toc-heading { margin: 0 0 12px; min-height: 48px; font-size: 16px; font-weight: 500; color: var(--ink); }
 .toc-heading span { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); }
@@ -500,17 +499,34 @@ html.is-leaving { cursor: progress; }
   .sheet { margin-top: 38px; }
 }
 @media (min-width: 1024px) {
-  .app--reader .reader-header, .app--reader .reader-shell { max-width: 1036px; }
-  .reader-header { padding-top: 34px; }
-  .reader-shell { margin-top: 44px; }
-  .reader-layout { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: clamp(32px, 5vw, 56px); justify-content: center; align-items: start; }
-  .reader-aside { display: block; position: sticky; top: 16px; }
+  .notes-page {
+    --pad: clamp(24px, 5vw - 32px, 64px);
+    --rail-width: 220px;
+    --page-width: 1120px;
+    /* Center the document on wide screens, reserving room for the left rail. */
+    --page-start: max(var(--rail-width) + 4vw, (100% - var(--page-width)) / 2);
+  }
+  .notes-page::after { display: none; }
+  .notes-page .tabbar { position: static; width: 100%; margin-top: 12px; transform: none; }
+  .app--reader { padding-bottom: 48px; }
+  .app--reader .reader-header {
+    margin-left: var(--page-start); width: auto; max-width: var(--page-width); padding-top: 34px;
+  }
+  .app--reader .reader-shell { max-width: none; margin-top: 44px; }
+  .reader-layout {
+    display: grid; grid-template-columns: var(--page-start) minmax(0, var(--page-width));
+    align-items: start;
+  }
+  .reader-rail { display: block; width: var(--rail-width); position: sticky; top: 24px; }
+  .reader-aside { display: block; }
   .toc-mobile { display: none; }
   .reader-header .mono-kicker { margin-top: 38px; }
   .freshness-strip { margin-bottom: 42px; }
 }
 @media (min-width: 1200px) {
   .sheet { margin-top: 66px; }
+  .note-chapter > p, .note-chapter li { font-size: clamp(16px, 1.25vw, 18px); }
+  .table-scroll table { font-size: 15px; }
   .article-end { padding: 18px 24px; }
 }
 @media (max-width: 1023px) {
