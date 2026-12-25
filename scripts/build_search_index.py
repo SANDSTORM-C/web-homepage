@@ -96,11 +96,17 @@ def main() -> None:
             else:
                 active["body"].append(readable_text(child))
 
+        # Match the reader's character counts, including code and table contents.
+        content = deepcopy(chapter)
+        for node in content.xpath(".//button | .//*[@class='code-head' or @class='chapter-index' or @class='part-no']"):
+            node.drop_tree()
+        characters = len(re.sub(r"\s", "", content.text_content()))
         all_text = " ".join([readable_text(chapter)]).strip()
         docs.append(
             {
                 "id": chapter_id,
                 "type": "chapter",
+                "characters": characters,
                 "no": chapter_no,
                 "title": chapter_title,
                 "context": "章节总览",

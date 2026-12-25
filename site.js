@@ -49,6 +49,29 @@
     figure.setAttribute("aria-label", `全文约 ${total} 万字，各章篇幅对比`);
     plot.setAttribute("aria-label", "各章正文字符数，含表格和代码。" +
       lengths.map((n, i) => `第${i + 1} 章 ${n} 字符`).join("，"));
+
+    // Align a keyboard-accessible chapter link with each column of the graph.
+    const links = document.createElement("nav");
+    links.className = "plot-links";
+    links.setAttribute("aria-label", "按篇幅选择章节");
+    const caption = figure.querySelector("figcaption span:last-child");
+    const defaultText = "点击柱子跳转到对应章节";
+    document.querySelectorAll(".note-chapter h2").forEach((heading, i) => {
+      const link = document.createElement("a");
+      const title = heading.querySelector(".chapter-title").textContent;
+      const label = title + " · " + lengths[i] + " 字";
+      link.href = "#" + heading.id;
+      link.textContent = String(i + 1).padStart(2, "0");
+      link.setAttribute("aria-label", link.textContent + " " + label);
+      link.addEventListener("focus", () => caption.textContent = label);
+      link.addEventListener("mouseenter", () => caption.textContent = label);
+      links.append(link);
+    });
+    links.addEventListener("mouseleave", () => caption.textContent = defaultText);
+    links.addEventListener("focusout", () => caption.textContent = defaultText);
+    figure.querySelector(".plot-scale").hidden = true;
+    plot.parentElement.append(links);
+    caption.textContent = defaultText;
   }
 
   const paint = (canvas) => {
@@ -119,6 +142,20 @@
   const filters = document.querySelector(".filters");
   if (filters) {
     const items = document.querySelectorAll(".chapter-list li");
+    const chapters = new Map((window.PRIVACY_SEARCH_DATA?.docs || [])
+      .filter(doc => doc.type === "chapter").map(doc => [doc.id, doc.characters]));
+    for (const item of items) {
+      const link = item.querySelector("a");
+      const characters = chapters.get(link.hash.slice(1));
+      if (!characters) continue;
+      const size = document.createElement("span");
+      size.className = "chapter-size";
+      size.textContent = characters.toLocaleString("en-US");
+      const unit = document.createElement("small");
+      unit.textContent = "字";
+      size.append(unit);
+      link.querySelector(":scope > svg").replaceWith(size);
+    }
     const count = document.querySelector(".directory .count");
     const buttons = Array.from(filters.querySelectorAll("button"));
     const applyFilter = (group) => {
