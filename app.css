@@ -517,7 +517,12 @@ html.is-leaving { cursor: progress; }
     display: grid; grid-template-columns: var(--page-start) minmax(0, var(--page-width));
     align-items: start;
   }
-  .reader-rail { display: block; width: var(--rail-width); position: sticky; top: 24px; }
+  .reader-rail {
+    display: block; position: fixed; left: var(--pad); inset-block: 0;
+    width: var(--rail-width); height: fit-content; margin-block: auto;
+    max-height: calc(100dvh - 32px); overflow-y: auto;
+  }
+  .reader-layout > .note-body { grid-column: 2; }
   .reader-aside { display: block; }
   .toc-mobile { display: none; }
   .reader-header .mono-kicker { margin-top: 38px; }
