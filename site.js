@@ -18,8 +18,9 @@
   });
 
   /* ---------- Dot-matrix displays ---------- */
+  // One entry per LED. Punctuation has its own single column.
   const GLYPHS = {
-    "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+    "0": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
     "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
     "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
     "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
@@ -30,74 +31,109 @@
     "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
     "9": ["01110", "10001", "10001", "01111", "00001", "00001", "01110"],
     ".": ["0", "0", "0", "0", "0", "0", "1"],
+    "?": ["01110", "10001", "00001", "00010", "00100", "00000", "00100"],
   };
 
-  const screens = Array.from(document.querySelectorAll(".dot-screen"));
+  // Measure once, excluding controls and layout whitespace. Each column represents one chapter.
+  const lengths = Array.from(document.querySelectorAll(".note-chapter"), (section) => {
+    const copy = section.cloneNode(true);
+    copy.querySelectorAll("button, .code-head, .chapter-index, .part-no").forEach((el) => el.remove());
+    return copy.textContent.replace(/\s/g, "").length;
+  });
+  const plot = document.querySelector(".chapter-plot");
+  if (plot) {
+    const total = (lengths.reduce((sum, n) => sum + n, 0) / 10000).toFixed(2);
+    const figure = plot.closest("figure");
+    figure.querySelector(".dot-screen").dataset.dots = total;
+    figure.querySelector(".fallback").textContent = total;
+    figure.setAttribute("aria-label", `全文约 ${total} 万字，各章篇幅对比`);
+    plot.setAttribute("aria-label", "各章正文字符数，含表格和代码。" +
+      lengths.map((n, i) => `第${i + 1} 章 ${n} 字符`).join("，"));
+  }
 
-  const drawScreen = (canvas) => {
-    const text = canvas.dataset.dots || "";
-    const chars = Array.from(text).filter((ch) => GLYPHS[ch]);
-    if (!chars.length) return;
-    const box = canvas.getBoundingClientRect();
-    const w = Math.floor(box.width);
-    const h = Math.floor(box.height);
-    if (w < 20 || h < 20) return;
-    const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+  const paint = (canvas) => {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!width || !height) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    canvas.classList.add("is-painted");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    // A decimal point is only one LED column wide. Digits are 5 × 7.
-    const gap = 1;
-    const widths = chars.map((ch) => GLYPHS[ch][0].length);
-    const columns = widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1);
-    const margin = 2;
-    const cell = Math.min((w - margin * 2) / columns, (h - margin * 2) / 7);
-    const startX = (w - cell * columns) / 2;
-    const startY = (h - cell * 7) / 2;
-    const lit = "#f2f2f2";
-    const off = "#373737";
-
-    let x = 0;
-    chars.forEach((ch, index) => {
-      const glyph = GLYPHS[ch];
-      glyph.forEach((row, rowIndex) => {
-        Array.from(row).forEach((state, colIndex) => {
-          const cx = startX + (x + colIndex + 0.5) * cell;
-          const cy = startY + (rowIndex + 0.5) * cell;
-          const on = state === "1";
-          ctx.beginPath();
-          ctx.arc(cx, cy, cell * (on ? 0.34 : 0.09), 0, Math.PI * 2);
-          ctx.fillStyle = on ? lit : off;
-          ctx.fill();
-        });
-      });
-      x += widths[index] + gap;
-    });
-  };
-
-  if (screens.length) {
-    const paint = () => screens.forEach(drawScreen);
-    let paintQueued = false;
-    const queuePaint = () => {
-      if (paintQueued) return;
-      paintQueued = true;
-      window.requestAnimationFrame(() => {
-        paintQueued = false;
-        paint();
-      });
+    const style = getComputedStyle(canvas);
+    const ink = style.color;
+    const off = style.getPropertyValue("--dot-off");
+    const red = style.getPropertyValue("--red");
+    const plotMode = canvas === plot;
+    const disc = canvas.classList.contains("dot-disc");
+    const glyphs = Array.from(canvas.dataset.dots || "?", (ch) => GLYPHS[ch]);
+    const cols = plotMode ? lengths.length * 4 - 1 : disc ? 13 :
+      glyphs.reduce((sum, glyph) => sum + glyph[0].length + 1, -1);
+    const rows = plotMode || disc ? 13 : 7;
+    const pitch = Math.min(width / cols, height / rows);
+    canvas.classList.toggle("is-painted", pitch >= 3);
+    if (pitch < 3) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.scale(canvas.width / width, canvas.height / height);
+    const x0 = (width - pitch * cols) / 2;
+    const y0 = (height - pitch * rows) / 2;
+    const dot = (x, y, color) => {
+      ctx.beginPath();
+      ctx.arc(x0 + (x + .5) * pitch, y0 + (y + .5) * pitch, pitch * .365, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
     };
-    window.addEventListener("resize", queuePaint, { passive: true });
-    if ("ResizeObserver" in window) {
-      const observer = new ResizeObserver(queuePaint);
-      screens.forEach((canvas) => observer.observe(canvas));
+    if (disc) {
+      const empty = canvas.closest(".is-empty");
+      for (let y = 0; y < 13; y++) {
+        for (let x = 0; x < 13; x++) {
+          if (Math.hypot(x - 6, y - 6) > 6.35) continue;
+          const on = empty ? x === 6 && y === 6 : GLYPHS["?"][y - 3]?.[x - 4] === "1";
+          dot(x, y, on ? (empty ? red : ink) : off);
+        }
+      }
+    } else if (plotMode) {
+      const max = Math.log1p(Math.max(...lengths) / 100);
+      lengths.forEach((length, i) => {
+        const level = Math.round(rows * Math.log1p(length / 100) / max);
+        const light = i === lengths.length - 1 ? red : ink;
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < 3; x++) dot(i * 4 + x, y, y < rows - level ? off : light);
+        }
+      });
+    } else {
+      let start = 0;
+      for (const glyph of glyphs) {
+        glyph.forEach((row, y) => [...row].forEach((state, x) => dot(start + x, y, state === "1" ? ink : off)));
+        start += glyph[0].length + 1;
+      }
     }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queuePaint);
-    paint();
+  };
+  const displays = document.querySelectorAll(".dot-screen, .dot-disc, .chapter-plot");
+  const observer = window.ResizeObserver && new ResizeObserver((entries) => entries.forEach(({target}) => paint(target)));
+  displays.forEach((canvas) => {
+    paint(canvas);
+    if (observer) observer.observe(canvas);
+  });
+  window.addEventListener("resize", () => displays.forEach(paint), { passive: true });
+
+  // Filters affect the list only. The cover describes the full book.
+  const filters = document.querySelector(".filters");
+  if (filters) {
+    const items = document.querySelectorAll(".chapter-list li");
+    const count = document.querySelector(".directory .count");
+    filters.hidden = false;
+    filters.addEventListener("click", (event) => {
+      const selected = event.target.closest("[data-filter]");
+      if (!selected) return;
+      const group = selected.dataset.filter;
+      filters.querySelectorAll("button").forEach((el) => el.setAttribute("aria-pressed", el === selected));
+      let n = 0;
+      items.forEach((el) => {
+        el.hidden = group !== "all" && group !== el.dataset.group;
+        if (!el.hidden) n++;
+      });
+      count.textContent = `( ${String(n).padStart(2, "0")} )`;
+      selected.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
   }
 
   /* ---------- Search: offline full text, synonyms and question intents ---------- */
@@ -107,6 +143,8 @@
     const results = dialog.querySelector("#search-results");
     const meta = dialog.querySelector("#search-meta");
     const data = window.PRIVACY_SEARCH_DATA || {};
+    const disc = dialog.querySelector(".dot-disc");
+    const content = dialog.querySelector(".search-content");
     const isNotes = Boolean(document.querySelector(".notes-page"));
     const maxResults = 30;
     const maxRelated = 24;
@@ -436,7 +474,11 @@
       if (!input || !results) return;
       const query = normalize(input.value);
       clearResults();
+      content.scrollTop = 0;
+      dialog.classList.toggle("has-query", Boolean(query));
+      dialog.classList.remove("is-empty");
       if (!query) {
+        paint(disc);
         if (meta) meta.textContent = originalMeta;
         return;
       }
@@ -459,13 +501,11 @@
         }
       }
       if (!primary.length && !related.length) {
+        dialog.classList.add("is-empty");
+        paint(disc);
         const empty = document.createElement("div");
         empty.className = "search-empty";
-        const title = document.createElement("strong");
-        title.textContent = "没有找到相关内容";
-        const hint = document.createElement("span");
-        hint.textContent = "换个说法试试：可以搜工具名、功能或报错，也可以直接输入一句问题。";
-        empty.append(title, hint);
+        empty.textContent = "试试工具名、功能或报错信息，也可以直接输入问题。";
         results.append(empty);
         return;
       }
@@ -561,9 +601,21 @@
     if (input && results) {
       const refreshSearch = () => {
         render();
-        results.scrollTop = 0;
         syncAddress(input.value.trim());
       };
+      dialog.querySelectorAll(".suggestions button").forEach((button) => {
+        button.addEventListener("click", () => {
+          input.value = button.querySelector(".prompt").textContent;
+          refreshSearch();
+          input.focus();
+        });
+      });
+      dialog.querySelector("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const result = results.querySelector(":scope > a, details[open] a");
+        if (result) result.click();
+        else input.focus();
+      });
       input.addEventListener("compositionend", refreshSearch);
       input.addEventListener("input", (event) => {
         if (!event.isComposing) refreshSearch();
@@ -699,14 +751,20 @@
   });
 
   /* ---------- Bottom navigation: scroll-spy and in-page tab destinations ---------- */
+  const syncFade = () => {
+    root.classList.toggle("has-more", root.scrollHeight - innerHeight - scrollY > 2);
+  };
+  window.addEventListener("scroll", syncFade, { passive: true });
+  window.addEventListener("resize", syncFade);
+  if (window.ResizeObserver) new ResizeObserver(syncFade).observe(document.body);
+  syncFade();
   const tabbar = document.querySelector(".home-page .tabbar");
   if (tabbar) {
-    const homeTabs = Array.from(tabbar.querySelectorAll('a[href^="#"], a[href="index.html"]'));
+    const homeTabs = Array.from(tabbar.querySelectorAll('a[href^="#"]'));
     const tabForHash = new Map(homeTabs.map((link) => [link.hash, link]));
-    // The project overview shares the home tab.
-    const spySections = ["main", "directory", "overview", "tools", "scope"].map((id) => ({
+    const spySections = ["directory", "overview", "tools", "scope"].map((id) => ({
       element: document.getElementById(id),
-      link: tabForHash.get(`#${id}`) || tabForHash.get(""),
+      link: tabForHash.get(`#${id}`),
     })).filter((section) => section.element && section.link);
     let spyQueued = false;
     let activeTab;
@@ -779,6 +837,10 @@
     });
   }
 
+  const nextChapter = document.getElementById("next-chapter");
+  const readerIndex = document.getElementById("reader-index");
+  const headings = chapters.map((chapter) => chapter.querySelector("h2"));
+  const audit = document.getElementById("audit");
   let lastChapter;
   let scheduled = false;
   const update = () => {
@@ -788,15 +850,37 @@
       const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 1;
       progress.style.transform = `scaleX(${ratio})`;
     }
-    const readingLine = Math.max(140, window.innerHeight * 0.28);
+    const readingLine = Math.max(120, Math.min(190, window.innerHeight * 0.23));
     let current = "";
-    chapters.forEach((chapter) => {
-      const heading = chapter.querySelector("h2");
+    headings.forEach((heading) => {
       if (heading && heading.getBoundingClientRect().top <= readingLine) current = heading.id;
     });
+    if (audit.getBoundingClientRect().top <= readingLine) {
+      current = "audit";
+    } else if (window.scrollY >= scrollable - 2) {
+      // On tall screens the final chapter and review may share the last scroll position.
+      const target = headings.find((el) => "#" + el.id === location.hash);
+      current = target && target.getBoundingClientRect().top >= 0 ? target.id : "audit";
+    }
     if (current === lastChapter) return;
     lastChapter = current;
-    if (summaryNote) summaryNote.textContent = summaryDefault;
+    const atEnd = current === "audit";
+    const position = atEnd ? headings.length : headings.findIndex((el) => el.id === current) + 1;
+    const next = headings[position];
+    readerIndex.textContent = `( ${String(position || 1).padStart(2, "0")} / ${headings.length} )`;
+    nextChapter.href = atEnd ? "index.html" : next ? "#" + next.id : "#audit";
+    const label = nextChapter.querySelector("span");
+    label.textContent = atEnd ? "返回主页" : !next ? "查看校对记录" : current ? "下一章" : "开始阅读";
+    if (next && current) {
+      const number = document.createElement("span");
+      number.className = "mono";
+      number.textContent = `( ${String(position + 1).padStart(2, "0")} )`;
+      label.append(number);
+      nextChapter.setAttribute("aria-label", `下一章，${next.querySelector(".chapter-title").textContent}`);
+    } else {
+      nextChapter.removeAttribute("aria-label");
+    }
+    if (summaryNote) summaryNote.textContent = atEnd ? "校对与时效" : summaryDefault;
     chapterLinks.forEach((link) => {
       const active = link.getAttribute("href") === `#${current}`;
       link.classList.toggle("is-active", active);
@@ -820,6 +904,7 @@
     }
   };
   window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("hashchange", schedule);
   window.addEventListener("resize", () => {
     // Recheck the visible range when switching between mobile and desktop.
     lastChapter = undefined;
