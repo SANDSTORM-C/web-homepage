@@ -71,7 +71,7 @@
           const cy = startY + (rowIndex + 0.5) * cell;
           const on = state === "1";
           ctx.beginPath();
-          ctx.arc(cx, cy, cell * (on ? 0.285 : 0.09), 0, Math.PI * 2);
+          ctx.arc(cx, cy, cell * (on ? 0.34 : 0.09), 0, Math.PI * 2);
           ctx.fillStyle = on ? lit : off;
           ctx.fill();
         });
@@ -695,57 +695,57 @@
       transitionLabel.textContent = canonicalPath(url.pathname).endsWith("/notes.html") ? "打开笔记" : "返回概览";
     }
     root.classList.add("is-leaving");
-    window.setTimeout(() => window.location.assign(url.href), 320);
+    window.setTimeout(() => window.location.assign(url.href), 180);
   });
 
   /* ---------- Bottom navigation: scroll-spy and in-page tab destinations ---------- */
-  const tabbar = document.querySelector(".tabbar");
+  const tabbar = document.querySelector(".home-page .tabbar");
   if (tabbar) {
-    const isHome = document.body.classList.contains("home-page");
-    const homeTabs = Array.from(tabbar.querySelectorAll('.tab[href^="index.html"]'));
-    const tabForHash = new Map(homeTabs.map((link) => [
-      new URL(link.getAttribute("href"), window.location.href).hash,
-      link,
-    ]));
-    const setActiveTab = (link) => {
+    const homeTabs = Array.from(tabbar.querySelectorAll('a[href^="#"], a[href="index.html"]'));
+    const tabForHash = new Map(homeTabs.map((link) => [link.hash, link]));
+    // The project overview shares the home tab.
+    const spySections = ["main", "directory", "overview", "tools", "scope"].map((id) => ({
+      element: document.getElementById(id),
+      link: tabForHash.get(`#${id}`) || tabForHash.get(""),
+    })).filter((section) => section.element && section.link);
+    let spyQueued = false;
+    let activeTab;
+    const syncSpy = () => {
+      spyQueued = false;
+      if (!tabbar.offsetWidth || !spySections.length) return;
+      const probe = Math.min(200, window.innerHeight * 0.3);
+      let current = spySections[0];
+      for (const section of spySections) {
+        if (section.element.getBoundingClientRect().top <= probe) current = section;
+      }
+      const scrollable = root.scrollHeight - window.innerHeight;
+      if (scrollable > 0 && window.scrollY >= scrollable - 2) {
+        // On tall tablets the two final links can land at the same scroll position.
+        const target = spySections.find(({ element }) => `#${element.id}` === window.location.hash);
+        current = target && target.element.getBoundingClientRect().top >= 0
+          ? target
+          : spySections[spySections.length - 1];
+      }
+      if (activeTab === current.link) return;
+      activeTab = current.link;
       homeTabs.forEach((tab) => {
-        const active = tab === link;
+        const active = tab === activeTab;
         tab.classList.toggle("is-active", active);
-        if (active) tab.setAttribute("aria-current", "page");
+        if (active) tab.setAttribute("aria-current", tab.hash ? "location" : "page");
         else tab.removeAttribute("aria-current");
       });
     };
-    if (isHome) {
-      // Tools sit between overview and scope and belong to the overview tab.
-      const spySections = ["overview", "scope"].map((id) => ({
-        element: document.getElementById(id),
-        link: id === "overview" ? tabForHash.get("") : tabForHash.get(`#${id}`),
-      })).filter((section) => section.element && section.link);
-      let spyQueued = false;
-      const syncSpy = () => {
-        spyQueued = false;
-        if (!spySections.length) return;
-        const probe = Math.min(320, window.innerHeight * 0.42);
-        let current = spySections[0];
-        spySections.forEach((section) => {
-          if (section.element.getBoundingClientRect().top <= probe) current = section;
-        });
-        const scrollable = root.scrollHeight - window.innerHeight;
-        if (scrollable > 0 && window.scrollY >= scrollable - 2) current = spySections[spySections.length - 1];
-        setActiveTab(current.link);
-      };
-      const scheduleSpy = () => {
-        if (spyQueued) return;
-        spyQueued = true;
-        window.requestAnimationFrame(syncSpy);
-      };
-      window.addEventListener("scroll", scheduleSpy, { passive: true });
-      window.addEventListener("resize", scheduleSpy);
-      window.addEventListener("hashchange", scheduleSpy);
-      window.addEventListener("pageshow", scheduleSpy);
-      window.addEventListener("load", scheduleSpy, { once: true });
-      syncSpy();
-    }
+    const scheduleSpy = () => {
+      if (spyQueued) return;
+      spyQueued = true;
+      window.requestAnimationFrame(syncSpy);
+    };
+    window.addEventListener("scroll", scheduleSpy, { passive: true });
+    window.addEventListener("resize", scheduleSpy);
+    window.addEventListener("hashchange", scheduleSpy);
+    window.addEventListener("pageshow", scheduleSpy);
+    window.addEventListener("load", scheduleSpy, { once: true });
+    syncSpy();
   }
 
   /* ---------- Chapter progress and active directory entry ---------- */
@@ -769,6 +769,10 @@
     });
     mobileToc.addEventListener("toggle", () => {
       if (!mobileToc.open) return;
+      // Open the menu above the bottom tabs, even from the start of the article.
+      if (mobileToc.getBoundingClientRect().top > 16) {
+        mobileToc.scrollIntoView({ block: "start", behavior: "instant" });
+      }
       const list = mobileToc.querySelector(".toc-mobile-inner");
       const active = list.querySelector(".is-active");
       list.scrollTop = active ? active.offsetTop - list.clientHeight / 2 : 0;
