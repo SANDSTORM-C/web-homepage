@@ -40,7 +40,7 @@
   <meta name="twitter:image:alt" content="隐私实践笔记：写给国产定制 Android 用户的隐私指南">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://privacy.localhost.cc/notes.html#article","url":"https://privacy.localhost.cc/notes.html","mainEntityOfPage":{"@id":"https://privacy.localhost.cc/notes.html#webpage"},"headline":"Android 隐私实践笔记","alternativeHeadline":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","name":"对于仍然坚持使用国产手机者的建议","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","inLanguage":"zh-CN","dateModified":"2026-12-17","wordCount":11930,"isAccessibleForFree":true,"articleSection":"Android 隐私与系统组件","keywords":["国产手机隐私","Android 隐私实践笔记","免 root 卸载预装应用","Shizuku 教程","Canta 使用教程","InstallerX Revived","Dhizuku","输入法隐私","关闭系统更新","网络层拦截","安卓回滚"],"about":["Android","隐私保护","系统组件","国产定制 ROM"],"mentions":[{"@type":"SoftwareApplication","name":"Shizuku","url":"https://github.com/RikkaApps/Shizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Canta","url":"https://github.com/samolego/Canta","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"InstallerX Revived","url":"https://github.com/wxxsfxyzm/InstallerX-Revived","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Dhizuku","url":"https://github.com/iamr0s/Dhizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"}],"audience":{"@type":"Audience","audienceType":"国产定制 Android 用户"},"author":{"@id":"https://privacy.localhost.cc/#publisher"},"publisher":{"@id":"https://privacy.localhost.cc/#publisher"},"isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"image":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebPage","@id":"https://privacy.localhost.cc/notes.html#webpage","url":"https://privacy.localhost.cc/notes.html","name":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"inLanguage":"zh-CN","dateModified":"2026-12-17","breadcrumb":{"@id":"https://privacy.localhost.cc/notes.html#breadcrumb"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebSite","@id":"https://privacy.localhost.cc/#website","name":"隐私实践笔记","alternateName":"Android 隐私实践笔记","url":"https://privacy.localhost.cc/","inLanguage":"zh-CN","publisher":{"@id":"https://privacy.localhost.cc/#publisher"}},{"@type":"BreadcrumbList","@id":"https://privacy.localhost.cc/notes.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"项目主页","item":"https://privacy.localhost.cc/"},{"@type":"ListItem","position":2,"name":"Android 隐私实践笔记","item":"https://privacy.localhost.cc/notes.html"}]},{"@type":"Organization","@id":"https://privacy.localhost.cc/#publisher","name":"隐私实践笔记","url":"https://privacy.localhost.cc/","logo":{"@type":"ImageObject","url":"https://privacy.localhost.cc/favicon.png"}}]}</script>
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="app.css?v=20261219-1">
+  <link rel="stylesheet" href="app.css?v=20261225-1">
   <script>
     (() => {
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -59,8 +59,8 @@
       setTimeout(release, 1400);
     })();
   </script>
-  <script src="search-index.js?v=20261219-1" defer></script>
-  <script src="site.js?v=20261219-1" defer></script>
+  <script src="search-index.js?v=20261225-1" defer></script>
+  <script src="site.js?v=20261225-1" defer></script>
 </head>
 <body class="notes-page">
   <a class="skip-link" href="#note-content">跳到笔记正文</a>
@@ -71,7 +71,7 @@
       <div class="reader-toolbar">
         <div class="toolbar-lead"><a class="icon-button" href="index.html" aria-label="返回项目概览"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a><span class="mono">( FIELD NOTES )</span></div>
         <div class="toolbar-actions">
-          <button class="icon-button" type="button" data-search-open aria-label="搜索笔记"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg></button>
+          <button class="icon-button" type="button" data-search-open aria-keyshortcuts="/" aria-haspopup="dialog" aria-label="搜索笔记"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg></button>
           <button class="icon-button" type="button" data-support-open title="给提到的工具项目捐款" aria-label="给提到的工具项目捐款" aria-haspopup="dialog" aria-controls="support-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2S4.6 15.8 4.6 10a4.3 4.3 0 0 1 7.4-2.9 4.3 4.3 0 0 1 7.4 2.9c0 5.8-7.4 10.2-7.4 10.2Z"/></svg></button>
         </div>
       </div>
@@ -1132,9 +1132,9 @@ adb shell pm enable com.android.updater
       <button class="icon-button search-close" type="button" data-search-close aria-label="关闭搜索"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
     <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg><span class="sr-only">搜索笔记内容</span>
-      <input id="search-input" type="search" name="q" placeholder="搜索工具、功能或问题" autocomplete="off" spellcheck="false" aria-controls="search-results">
+      <input id="search-input" type="search" name="q" maxlength="160" placeholder="搜索工具、功能或问题" autocomplete="off" spellcheck="false" aria-controls="search-results">
     </label>
-    <p class="search-meta" id="search-meta">支持关键词、工具名与自然语言提问。</p>
+    <p class="search-meta" id="search-meta" role="status">本地搜索 · 输入工具名、关键词或完整问题。</p>
     <div class="search-results" id="search-results" role="region" aria-live="polite" aria-label="搜索结果"></div>
   </div>
 </dialog>
