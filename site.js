@@ -1,21 +1,21 @@
 /* Monochrome interface: dot-matrix tiles, search, copy, reading aids. */
 (() => {
-  let leaving = false;
   const root = document.documentElement;
-  const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  const reducedMotion = () => Boolean(motionQuery && motionQuery.matches);
 
-  // The head adds .is-arriving before first paint; release it after the page has painted once.
-  if (root.classList.contains("is-arriving")) {
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => root.classList.remove("is-arriving"));
-    });
-  }
-  window.addEventListener("pageshow", (event) => {
-    leaving = false;
-    root.classList.remove("is-leaving");
-    if (event.persisted) root.classList.remove("is-arriving");
-  });
+  // Tab-local state only. Reading and navigation still work if storage is blocked.
+  const tabState = {
+    read(key) {
+      try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
+    },
+    write(key, value) {
+      try {
+        if (value === null) sessionStorage.removeItem(key);
+        else sessionStorage.setItem(key, JSON.stringify(value));
+      } catch { /* Private browsing may disable storage. */ }
+    },
+  };
+  const bookmarkKey = "privacy-notes.position";
+  const filterKey = "privacy-notes.category";
 
   /* ---------- Dot-matrix displays ---------- */
   // One entry per LED. Punctuation has its own single column.
@@ -120,19 +120,47 @@
   if (filters) {
     const items = document.querySelectorAll(".chapter-list li");
     const count = document.querySelector(".directory .count");
-    filters.hidden = false;
-    filters.addEventListener("click", (event) => {
-      const selected = event.target.closest("[data-filter]");
-      if (!selected) return;
-      const group = selected.dataset.filter;
-      filters.querySelectorAll("button").forEach((el) => el.setAttribute("aria-pressed", el === selected));
+    const buttons = Array.from(filters.querySelectorAll("button"));
+    const applyFilter = (group) => {
+      if (!buttons.some((el) => el.dataset.filter === group)) group = "all";
+      buttons.forEach((el) => el.setAttribute("aria-pressed", el.dataset.filter === group));
       let n = 0;
       items.forEach((el) => {
         el.hidden = group !== "all" && group !== el.dataset.group;
         if (!el.hidden) n++;
       });
       count.textContent = `( ${String(n).padStart(2, "0")} )`;
-      selected.scrollIntoView({ block: "nearest", inline: "nearest" });
+    };
+    filters.hidden = false;
+    filters.addEventListener("click", (event) => {
+      const selected = event.target.closest("[data-filter]");
+      if (!selected) return;
+      const group = selected.dataset.filter;
+      applyFilter(group);
+      tabState.write(filterKey, group === "all" ? null : group);
+    });
+
+    const resume = document.querySelector(".resume");
+    const showHomeState = () => {
+      applyFilter(tabState.read(filterKey));
+      const saved = tabState.read(bookmarkKey);
+      const doc = window.PRIVACY_SEARCH_DATA?.docs?.find((item) => item.id === saved?.id);
+      resume.hidden = !doc || !["chapter", "part"].includes(doc.type);
+      if (resume.hidden) return;
+      const link = resume.querySelector("a");
+      link.href = "notes.html#resume-" + doc.id;
+      const title = doc.no + " · " + doc.title;
+      link.title = "继续阅读 " + title;
+      resume.querySelector(".resume-title").textContent = title;
+    };
+    resume.querySelector("button").addEventListener("click", () => {
+      tabState.write(bookmarkKey, null);
+      resume.hidden = true;
+      document.querySelector(".total").focus({ preventScroll: true });
+    });
+    showHomeState();
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) showHomeState();
     });
   }
 
@@ -531,6 +559,12 @@
         const context = document.createElement("span");
         context.className = "result-context";
         appendMarked(context, pickSnippet(doc, highlightTerms), highlightTerms);
+        if (doc.type === "part" && doc.context) {
+          const parent = document.createElement("span");
+          parent.className = "result-parent";
+          parent.textContent = doc.context.replace(/^\d+\s+/, "");
+          copy.append(parent);
+        }
         copy.append(title, context);
         const arrow = document.createElement("span");
         arrow.className = "result-arrow";
@@ -711,45 +745,6 @@
     });
   });
 
-  /* ---------- Page transitions and consistent in-page scrolling ---------- */
-  const transitionLabel = document.querySelector(".transition-label");
-  const canonicalPath = (pathname) => pathname.replace(/\/index\.html$/, "/");
-
-  document.addEventListener("click", (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest ? event.target.closest("a[href]") : null;
-    if (!link || link.hasAttribute("download")) return;
-    if (link.target && link.target.toLowerCase() !== "_self") return;
-
-    let url;
-    try {
-      url = new URL(link.href, window.location.href);
-    } catch (error) {
-      return;
-    }
-    if (url.origin !== window.location.origin || reducedMotion()) return;
-
-    const samePage = canonicalPath(url.pathname) === canonicalPath(window.location.pathname)
-      && url.search === window.location.search;
-    // Native fragment navigation handles focus, history and CSS smooth scrolling.
-    if (samePage && url.hash) return;
-    if (samePage) {
-      event.preventDefault();
-      if (window.location.hash) window.history.pushState({}, "", url.href);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    event.preventDefault();
-    if (leaving) return;
-    leaving = true;
-    if (transitionLabel) {
-      transitionLabel.textContent = canonicalPath(url.pathname).endsWith("/notes.html") ? "打开笔记" : "返回概览";
-    }
-    root.classList.add("is-leaving");
-    window.setTimeout(() => window.location.assign(url.href), 180);
-  });
-
   /* ---------- Bottom navigation: scroll-spy and in-page tab destinations ---------- */
   const syncFade = () => {
     root.classList.toggle("has-more", root.scrollHeight - innerHeight - scrollY > 2);
@@ -760,18 +755,17 @@
   syncFade();
   const tabbar = document.querySelector(".home-page .tabbar");
   if (tabbar) {
-    const homeTabs = Array.from(tabbar.querySelectorAll('a[href^="#"]'));
-    const tabForHash = new Map(homeTabs.map((link) => [link.hash, link]));
+    const homeTabs = document.querySelectorAll('.site-nav a, .tabbar a[href^="#"]');
     const spySections = ["directory", "overview", "tools", "scope"].map((id) => ({
       element: document.getElementById(id),
-      link: tabForHash.get(`#${id}`),
-    })).filter((section) => section.element && section.link);
+      hash: "#" + id,
+    })).filter((section) => section.element);
     let spyQueued = false;
     let activeTab;
     const syncSpy = () => {
       spyQueued = false;
-      if (!tabbar.offsetWidth || !spySections.length) return;
-      const probe = Math.min(200, window.innerHeight * 0.3);
+      if (!spySections.length) return;
+      const probe = Math.max(110, Math.min(200, window.innerHeight * 0.3));
       let current = spySections[0];
       for (const section of spySections) {
         if (section.element.getBoundingClientRect().top <= probe) current = section;
@@ -784,10 +778,10 @@
           ? target
           : spySections[spySections.length - 1];
       }
-      if (activeTab === current.link) return;
-      activeTab = current.link;
+      if (activeTab === current.hash) return;
+      activeTab = current.hash;
       homeTabs.forEach((tab) => {
-        const active = tab === activeTab;
+        const active = tab.hash === activeTab;
         tab.classList.toggle("is-active", active);
         if (active) tab.setAttribute("aria-current", tab.hash ? "location" : "page");
         else tab.removeAttribute("aria-current");
@@ -806,96 +800,277 @@
     syncSpy();
   }
 
-  /* ---------- Chapter progress and active directory entry ---------- */
+  /* ---------- Reading narrow tables and long lines ---------- */
   const chapters = Array.from(document.querySelectorAll(".note-chapter"));
   if (!chapters.length) return;
-  const progress = document.querySelector(".reading-progress i");
-  const chapterLinks = Array.from(document.querySelectorAll('.toc a[href^="#section-"]'));
-  const mobileToc = document.querySelector(".toc-mobile");
-  const summaryNote = mobileToc?.querySelector(".toc-summary-note");
-  const summaryDefault = summaryNote?.textContent;
-  if (mobileToc) {
-    const closeToc = () => { mobileToc.open = false; };
-    document.addEventListener("click", (event) => {
-      if (!mobileToc.contains(event.target) || event.target.closest("a")) closeToc();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (!event.defaultPrevented && event.key === "Escape" && mobileToc.open) {
-        closeToc();
-        mobileToc.querySelector("summary").focus();
-      }
-    });
-    mobileToc.addEventListener("toggle", () => {
-      if (!mobileToc.open) return;
-      // Open the menu above the bottom tabs, even from the start of the article.
-      if (mobileToc.getBoundingClientRect().top > 16) {
-        mobileToc.scrollIntoView({ block: "start", behavior: "instant" });
-      }
-      const list = mobileToc.querySelector(".toc-mobile-inner");
-      const active = list.querySelector(".is-active");
-      list.scrollTop = active ? active.offsetTop - list.clientHeight / 2 : 0;
-    });
-  }
 
+  // Keep the original table (including its accessible headers) in both layouts.
+  const tables = document.querySelectorAll(".table-scroll");
+  tables.forEach((container) => {
+    const table = container.querySelector("table");
+    const labels = Array.from(table.tHead.rows[0].cells, (cell) => cell.textContent.trim());
+    table.setAttribute("role", "table");
+    table.querySelectorAll("tr").forEach((row) => row.setAttribute("role", "row"));
+    table.querySelectorAll("th").forEach((cell) => cell.setAttribute("role", "columnheader"));
+    table.querySelectorAll("td").forEach((cell) => {
+      cell.setAttribute("role", "cell");
+      if (!cell.cellIndex || labels.length === 2) return;
+      const label = document.createElement("span");
+      label.className = "cell-label";
+      label.setAttribute("aria-hidden", "true");
+      label.textContent = labels[cell.cellIndex];
+      cell.prepend(label);
+    });
+  });
+  const sizeTables = (width) => {
+    const rem = parseFloat(getComputedStyle(root).fontSize);
+    tables.forEach((container) => {
+      const stacked = width - 2 < (container.classList.contains("is-wide") ? 46 : 36) * rem;
+      container.classList.toggle("stacked", stacked);
+      if (stacked) container.removeAttribute("tabindex");
+      else container.tabIndex = 0;
+      container.setAttribute("aria-label", stacked ? "表格，逐行显示" : "表格，可横向滚动");
+    });
+  };
+
+  const wrapControls = Array.from(document.querySelectorAll(".code-shell"), (shell) => {
+    const pre = shell.querySelector("pre");
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "wrap-toggle";
+    toggle.textContent = "自动换行";
+    toggle.setAttribute("aria-pressed", "true");
+    shell.querySelector(".copy-button").before(toggle);
+    toggle.addEventListener("click", () => {
+      const wrap = pre.classList.toggle("wrap");
+      toggle.setAttribute("aria-pressed", String(wrap));
+      pre.scrollLeft = 0;
+    });
+    return { pre, toggle };
+  });
+  // Measure without wrapping, then update all blocks together to avoid forced reflows.
+  const sizeCode = () => {
+    wrapControls.forEach(({ pre }) => pre.classList.remove("wrap"));
+    const overflow = wrapControls.map(({ pre }) => pre.scrollWidth > pre.clientWidth + 1);
+    wrapControls.forEach(({ pre, toggle }, i) => {
+      toggle.hidden = !overflow[i];
+      pre.classList.toggle("wrap", overflow[i] && toggle.getAttribute("aria-pressed") === "true");
+    });
+  };
+  // The mobile address bar and virtual keyboard change the height frequently.
+  // Only reflow the article when its available width actually changes.
+  const article = document.querySelector(".note-body");
+  let articleWidth;
+  const sizeArticle = () => {
+    const width = article.clientWidth;
+    if (width === articleWidth) return;
+    articleWidth = width;
+    sizeTables(width);
+    sizeCode();
+  };
+  sizeArticle();
+  window.addEventListener("resize", sizeArticle);
+
+  /* ---------- Two-level reader navigation ---------- */
+  const progress = document.querySelector(".reading-progress i");
+  const mobileToc = document.querySelector(".toc-mobile");
+  const summaryNote = mobileToc.querySelector(".toc-summary-note");
+  const summaryDefault = summaryNote.textContent;
   const nextChapter = document.getElementById("next-chapter");
   const readerIndex = document.getElementById("reader-index");
   const headings = chapters.map((chapter) => chapter.querySelector("h2"));
+  const points = Array.from(document.querySelectorAll(".note-chapter h2, .note-chapter h3[id], #audit"));
   const audit = document.getElementById("audit");
+  const partNames = new Map();
+  chapters.forEach((chapter, index) => {
+    chapter.querySelectorAll("h3[id]").forEach((part, i) => {
+      const number = part.querySelector(".part-no")?.textContent || (index + 1) + "." + (i + 1);
+      const title = (part.querySelector(".part-name") || part).textContent;
+      partNames.set(part.id, { number, title });
+    });
+  });
+
+  // Move only the list, never the article or the user's keyboard focus.
+  const reveal = (list, row, center = false) => {
+    if (!row || !list.clientHeight) return;
+    const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    const bottom = top + row.offsetHeight;
+    if (center) list.scrollTop += top - (list.clientHeight - row.offsetHeight) / 2;
+    else if (top < 0) list.scrollTop += top;
+    else if (bottom > list.clientHeight) list.scrollTop += bottom - list.clientHeight;
+  };
+  const makeToc = (toc, index) => {
+    const onMobile = mobileToc.contains(toc);
+    const list = onMobile ? mobileToc.querySelector(".toc-mobile-inner") : toc.querySelector("ol");
+    const chapterLinks = Array.from(toc.querySelectorAll('a[href^="#section-"]'));
+    const setGroup = (button, expanded) => {
+      button.nextElementSibling.hidden = !expanded;
+      button.setAttribute("aria-expanded", String(expanded));
+    };
+    chapterLinks.forEach((link, i) => {
+      const parts = chapters[i].querySelectorAll("h3[id]");
+      if (!parts.length) return;
+      const group = document.createElement("ul");
+      group.id = "outline-" + index + "-" + i;
+      group.className = "toc-parts";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "toc-toggle";
+      button.setAttribute("aria-label", link.lastElementChild.textContent + "的小节");
+      button.setAttribute("aria-controls", group.id);
+      button.addEventListener("click", () => {
+        const expand = group.hidden;
+        setGroup(button, expand);
+        if (expand) reveal(list, group.firstElementChild);
+      });
+      parts.forEach(({ id }) => {
+        const { number, title } = partNames.get(id);
+        const row = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "#" + id;
+        a.title = title;
+        const num = document.createElement("span");
+        num.className = "mono";
+        num.textContent = number;
+        const name = document.createElement("span");
+        name.textContent = title;
+        a.append(num, name);
+        row.append(a);
+        group.append(row);
+      });
+      const item = link.parentElement;
+      item.className = "toc-group";
+      item.append(button, group);
+      setGroup(button, false);
+    });
+    const links = Array.from(toc.querySelectorAll("a"));
+    let autoGroup;
+    const follow = (chapter, point, opening = false) => {
+      const chapterLink = chapterLinks[chapter];
+      const partLink = links.find((el) => el.hash === "#" + point);
+      const active = partLink || chapterLink;
+      for (const link of links) {
+        link.classList.toggle("is-active", link === active || link === chapterLink);
+        if (link === active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      if (onMobile && !opening) return;
+      if (!opening && list.contains(document.activeElement)) return;
+      const toggle = chapterLink?.parentElement.querySelector(".toc-toggle");
+      if (autoGroup && autoGroup !== toggle) setGroup(autoGroup, false);
+      if (toggle && (opening || autoGroup !== toggle || active !== chapterLink)) setGroup(toggle, true);
+      autoGroup = toggle;
+      reveal(list, active, opening);
+    };
+    return follow;
+  };
+  const followDesktop = makeToc(document.querySelector(".reader-aside .toc"), "side");
+  const followMobile = makeToc(mobileToc.querySelector(".toc"), "mobile");
+  let lastPoint;
   let lastChapter;
+  document.addEventListener("click", (event) => {
+    if (!mobileToc.contains(event.target) || event.target.closest("a")) mobileToc.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!event.defaultPrevented && event.key === "Escape" && mobileToc.open) {
+      mobileToc.open = false;
+      mobileToc.querySelector("summary").focus();
+    }
+  });
+  mobileToc.addEventListener("toggle", () => {
+    if (!mobileToc.open) return;
+    if (mobileToc.getBoundingClientRect().top > 16) mobileToc.scrollIntoView({ block: "start" });
+    followMobile(lastChapter, lastPoint, true);
+  });
+
+  /* ---------- Remember one position for the lifetime of this tab ---------- */
+  // A fraction within the section survives changes in viewport width better than absolute scrollY.
+  const inset = (point) => parseFloat(getComputedStyle(point).scrollMarginTop) || 0;
+  // The headings are in document order. Find the last one above the reading line.
+  const pointAt = (line) => {
+    let start = 0;
+    let end = points.length;
+    while (start < end) {
+      const mid = Math.floor((start + end) / 2);
+      if (points[mid].getBoundingClientRect().top <= line) start = mid + 1;
+      else end = mid;
+    }
+    return start - 1;
+  };
+  const remember = () => {
+    const top = inset(points[0]);
+    const index = pointAt(top + 2);
+    const point = points[index];
+    if (!point || point === audit) return;
+    const start = point.getBoundingClientRect().top;
+    const span = points[index + 1].getBoundingClientRect().top - start;
+    const offset = Math.min(1, Math.max(0, (top - start) / span));
+    tabState.write(bookmarkKey, { id: point.id, offset });
+  };
+  window.addEventListener("pagehide", remember);
+  // A fragment stays in the browser. Shared links still land on a real heading.
+  if (location.hash.startsWith("#resume-")) {
+    const id = location.hash.slice("#resume-".length);
+    const i = points.findIndex((el) => el.id === id);
+    if (i >= 0 && points[i + 1]) {
+      const saved = tabState.read(bookmarkKey);
+      const offset = saved?.id === id && Number.isFinite(saved.offset)
+        ? Math.min(1, Math.max(0, saved.offset)) : 0;
+      history.replaceState(history.state, "", "#" + id);
+      window.addEventListener("pageshow", () => {
+        const start = points[i].getBoundingClientRect().top;
+        const span = points[i + 1].getBoundingClientRect().top - start;
+        window.scrollBy(0, start - inset(points[i]) + offset * span);
+      }, { once: true });
+    }
+  }
+
+  /* ---------- Track the current heading and update the reading controls ---------- */
+  const showNext = (index, atEnd) => {
+    const next = atEnd ? null : headings[index + 1];
+    const position = atEnd ? headings.length : Math.max(1, index + 1);
+    readerIndex.textContent = "( " + String(position).padStart(2, "0") + " / " + headings.length + " )";
+    nextChapter.href = atEnd ? "index.html" : next ? "#" + next.id : "#audit";
+    const label = nextChapter.querySelector("span");
+    label.textContent = atEnd ? "返回主页" : !next ? "查看校对记录" : index >= 0 ? "下一章" : "开始阅读";
+    if (next && index >= 0) {
+      const number = document.createElement("span");
+      number.className = "mono";
+      number.textContent = "( " + String(index + 2).padStart(2, "0") + " )";
+      label.append(number);
+      nextChapter.setAttribute("aria-label", "下一章，" + next.querySelector(".chapter-title").textContent);
+    } else {
+      nextChapter.removeAttribute("aria-label");
+    }
+  };
   let scheduled = false;
   const update = () => {
     scheduled = false;
     const scrollable = root.scrollHeight - window.innerHeight;
-    if (progress) {
-      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 1;
-      progress.style.transform = `scaleX(${ratio})`;
-    }
-    const readingLine = Math.max(120, Math.min(190, window.innerHeight * 0.23));
-    let current = "";
-    headings.forEach((heading) => {
-      if (heading && heading.getBoundingClientRect().top <= readingLine) current = heading.id;
-    });
-    if (audit.getBoundingClientRect().top <= readingLine) {
-      current = "audit";
-    } else if (window.scrollY >= scrollable - 2) {
-      // On tall screens the final chapter and review may share the last scroll position.
+    const ratio = scrollable > 0 ? Math.min(1, Math.max(0, scrollY / scrollable)) : 1;
+    progress.style.transform = "scaleX(" + ratio + ")";
+    const readingLine = Math.max(110, Math.min(150, innerHeight * .18));
+    let point = points[pointAt(readingLine)];
+    if (scrollY >= scrollable - 2) {
       const target = headings.find((el) => "#" + el.id === location.hash);
-      current = target && target.getBoundingClientRect().top >= 0 ? target.id : "audit";
+      point = target && target.getBoundingClientRect().top >= 0 ? target : audit;
     }
-    if (current === lastChapter) return;
-    lastChapter = current;
-    const atEnd = current === "audit";
-    const position = atEnd ? headings.length : headings.findIndex((el) => el.id === current) + 1;
-    const next = headings[position];
-    readerIndex.textContent = `( ${String(position || 1).padStart(2, "0")} / ${headings.length} )`;
-    nextChapter.href = atEnd ? "index.html" : next ? "#" + next.id : "#audit";
-    const label = nextChapter.querySelector("span");
-    label.textContent = atEnd ? "返回主页" : !next ? "查看校对记录" : current ? "下一章" : "开始阅读";
-    if (next && current) {
-      const number = document.createElement("span");
-      number.className = "mono";
-      number.textContent = `( ${String(position + 1).padStart(2, "0")} )`;
-      label.append(number);
-      nextChapter.setAttribute("aria-label", `下一章，${next.querySelector(".chapter-title").textContent}`);
+    const id = point?.id || "";
+    if (lastPoint === id) return;
+    lastPoint = id;
+    const chapter = point?.closest(".note-chapter");
+    const index = chapters.indexOf(chapter);
+    const part = partNames.get(id);
+    followDesktop(index, id);
+    followMobile(index, id);
+    if (chapter) {
+      const title = headings[index].querySelector(".chapter-title").textContent;
+      summaryNote.textContent = part ? part.number + " · " + part.title : String(index + 1).padStart(2, "0") + " · " + title;
     } else {
-      nextChapter.removeAttribute("aria-label");
+      summaryNote.textContent = point === audit ? "校对与时效" : summaryDefault;
     }
-    if (summaryNote) summaryNote.textContent = atEnd ? "校对与时效" : summaryDefault;
-    chapterLinks.forEach((link) => {
-      const active = link.getAttribute("href") === `#${current}`;
-      link.classList.toggle("is-active", active);
-      if (active) {
-        link.setAttribute("aria-current", "location");
-        if (summaryNote) summaryNote.textContent = Array.from(link.children, (span) => span.textContent).join(" · ");
-        const list = link.closest(".reader-aside ol");
-        if (list && list.clientHeight && !list.contains(document.activeElement)) {
-          const top = link.offsetTop;
-          const bottom = top + link.offsetHeight;
-          if (top < list.scrollTop) list.scrollTop = top;
-          else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
-        }
-      } else link.removeAttribute("aria-current");
-    });
+    if (index !== lastChapter || index < 0) showNext(index, point === audit);
+    lastChapter = index;
   };
   const schedule = () => {
     if (!scheduled) {
@@ -906,7 +1081,7 @@
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("hashchange", schedule);
   window.addEventListener("resize", () => {
-    // Recheck the visible range when switching between mobile and desktop.
+    lastPoint = undefined;
     lastChapter = undefined;
     schedule();
   }, { passive: true });
