@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 360" fill="none">
+  <defs>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="12" height="12">
+      <circle cx="6" cy="6" r=".9" fill="#464646"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".55" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="field"><ellipse cx="230" cy="180" rx="230" ry="180" fill="url(#fade)"/></mask>
+    <linearGradient id="ink" x1="0" y1="0" x2=".45" y2="1">
+      <stop stop-color="#777"/><stop offset=".32" stop-color="#fff"/>
+      <stop offset=".75" stop-color="#d8d8d8"/><stop offset="1" stop-color="#595959"/>
+    </linearGradient>
+    <linearGradient id="laser" gradientUnits="userSpaceOnUse" x1="34" x2="426">
+      <stop stop-color="#ff293f" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#ff293f"/><stop offset=".8" stop-color="#ff293f"/>
+      <stop offset="1" stop-color="#ff293f" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#grid)" mask="url(#field)" d="M0 0h460v360H0z"/>
+  <path stroke="#777" d="M65 70V52h18m294 0h18v18M65 290v18h18m294 0h18v-18"/>
+  <!-- Interrupted papillary ridges, drawn as a single dotted print. -->
+  <path transform="rotate(23 230 180)" stroke="url(#ink)" stroke-dasharray=".1 4.65" stroke-linecap="round" stroke-width="3.1" d="
+    M148 75C186 24 266 19 310 69
+    M121 111C144 43 232 16 288 61
+    M297 68Q326 91 335 131
+    M117 157C120 85 182 42 236 53S325 102 329 163
+    M329 174Q330 221 353 242
+    M112 191C136 155 112 114 171 76
+    M181 70C242 39 314 90 319 154S335 226 348 253
+    M110 211C150 170 117 123 174 85S305 88 309 151
+    M310 163Q314 226 342 263
+    M113 224Q144 196 146 152C150 80 233 49 280 105
+    M286 113C312 149 283 209 336 272
+    M118 233C166 187 145 145 170 114S233 77 263 102S283 152 295 207
+    M298 219Q308 260 330 280
+    M123 243C160 209 161 186 167 148
+    M170 136C180 97 234 81 262 116S263 218 322 288
+    M129 251C201 183 152 128 213 111C245 102 266 131 265 163
+    M266 175Q270 242 314 295
+    M136 259Q177 221 182 188C187 145 191 121 220 119S255 149 256 171Q260 246 305 301
+    M144 266C218 199 176 140 217 130S239 191 257 245
+    M260 254Q273 287 295 306
+    M152 273Q193 234 199 205
+    M202 194C207 174 201 141 220 140S231 177 241 226Q248 272 285 312
+    M161 280C225 220 205 163 221 151
+    M222 162Q231 238 168 287
+    M233 237Q246 288 274 316
+    M177 294Q212 265 224 230Q237 286 263 320
+    M186 300Q209 282 222 255Q234 298 251 322
+    M196 305L220 276L238 322
+    M207 311L218 296L226 320"/>
+  <path d="M34 193H426" stroke="url(#laser)" stroke-width="9" opacity=".11"/>
+  <path d="M34 193H426" stroke="url(#laser)" stroke-width="1.5"/>
+  <path d="M63 190h5v6h-5zm329 0h5v6h-5z" fill="#ff3046"/>
+</svg>
