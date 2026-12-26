@@ -99,7 +99,7 @@
     caption.textContent = defaultText;
   }
 
-  const paint = (canvas) => {
+  const paint = (canvas, frame) => {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     const ctx = canvas.getContext("2d");
@@ -110,7 +110,7 @@
     const red = style.getPropertyValue("--red");
     const plotMode = canvas === plot;
     const disc = canvas.classList.contains("dot-disc");
-    const glyphs = Array.from(canvas.dataset.dots || "?", (ch) => GLYPHS[ch]);
+    const glyphs = Array.isArray(frame) ? frame : Array.from(canvas.dataset.dots || "?", ch => GLYPHS[ch]);
     const cols = plotMode ? lengths.length * 4 - 1 : disc ? 13 :
       glyphs.reduce((sum, glyph) => sum + glyph[0].length + 1, -1);
     const rows = plotMode || disc ? 13 : 7;
@@ -163,9 +163,44 @@
     paint(canvas);
     if (observer) observer.observe(canvas);
   });
-  window.addEventListener("resize", () => displays.forEach(paint), { passive: true });
+  window.addEventListener("resize", () => displays.forEach(canvas => paint(canvas)), { passive: true });
 
-  // Filters affect the list only. The cover describes the full book.
+  // Roll only the changing digits, one row of LEDs at a time on a stationary grid.
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  displays.forEach(canvas => {
+    if (!canvas.hasAttribute("data-dots")) return;
+    let frame;
+    const changes = new MutationObserver(([change]) => {
+      const from = change.oldValue;
+      const to = canvas.dataset.dots;
+      cancelAnimationFrame(frame);
+      if (reduced.matches || !canvas.clientWidth || from === to ||
+          !/^\d{2}$/.test(from) || !/^\d{2}$/.test(to)) return paint(canvas);
+      const movingUp = Number(to) > Number(from);
+      const strips = Array.from(to, (ch, i) => {
+        const first = GLYPHS[from[i]];
+        const last = GLYPHS[ch];
+        if (first === last) return first;
+        return movingUp ? [...first, "00000", ...last] : [...last, "00000", ...first];
+      });
+      const start = performance.now();
+      let row = 0;
+      const tick = now => {
+        const next = Math.floor((now - start) / 25);
+        if (next >= 8 || reduced.matches || !canvas.clientWidth) return paint(canvas);
+        if (next > row) {
+          row = next;
+          const y = movingUp ? row : 8 - row;
+          paint(canvas, strips.map(strip => strip.length === 7 ? strip : strip.slice(y, y + 7)));
+        }
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    });
+    changes.observe(canvas, { attributes: true, attributeFilter: ["data-dots"], attributeOldValue: true });
+  });
+
+  // The dial consumes the same visible list and bookmark as the home page.
   const filters = document.querySelector(".filters");
   if (filters) {
     const items = document.querySelectorAll(".chapter-list li");
@@ -201,6 +236,7 @@
       if (!selected) return;
       const group = selected.dataset.filter;
       applyFilter(group);
+      filters.dispatchEvent(new Event("directorychange"));
       tabState.write(filterKey, group === "all" ? null : group);
     });
 
@@ -210,6 +246,9 @@
       const saved = tabState.read(bookmarkKey);
       const doc = window.PRIVACY_SEARCH_DATA?.docs?.find((item) => item.id === saved?.id);
       resume.hidden = !doc || !["chapter", "part"].includes(doc.type);
+      resume.dataset.chapter = resume.hidden ? "" : doc.parent || doc.id;
+      resume.dataset.progress = Number.isFinite(saved?.progress) ? Math.max(0, Math.min(1, saved.progress)) : 0;
+      filters.dispatchEvent(new Event("directorychange"));
       if (resume.hidden) return;
       const link = resume.querySelector("a");
       link.href = "notes.html#resume-" + doc.id;
@@ -220,6 +259,9 @@
     resume.querySelector("button").addEventListener("click", () => {
       tabState.write(bookmarkKey, null);
       resume.hidden = true;
+      delete resume.dataset.chapter;
+      delete resume.dataset.progress;
+      filters.dispatchEvent(new Event("directorychange"));
       document.querySelector(".total").focus({ preventScroll: true });
     });
     showHomeState();
@@ -896,9 +938,9 @@
     });
   });
   const sizeTables = (width) => {
-    const rem = parseFloat(getComputedStyle(root).fontSize);
+    const fontSize = parseFloat(getComputedStyle(article).fontSize);
     tables.forEach((container) => {
-      const stacked = width - 2 < (container.classList.contains("is-wide") ? 46 : 36) * rem;
+      const stacked = width - 2 < (container.classList.contains("is-wide") ? 46 : 36) * fontSize;
       container.classList.toggle("stacked", stacked);
       if (stacked) container.removeAttribute("tabindex");
       else container.tabIndex = 0;
@@ -943,6 +985,12 @@
   };
   sizeArticle();
   window.addEventListener("resize", sizeArticle);
+  document.addEventListener("readerlayout", () => {
+    articleWidth = undefined;
+    sizeArticle();
+    document.querySelectorAll("#reader-settings .dot-screen").forEach(canvas => paint(canvas));
+    schedule();
+  });
   // A locally served font can still arrive after the first layout.
   document.fonts?.ready.then(sizeCode);
 
@@ -1080,7 +1128,11 @@
     const start = point.getBoundingClientRect().top;
     const span = points[index + 1].getBoundingClientRect().top - start;
     const offset = Math.min(1, Math.max(0, (top - start) / span));
-    tabState.write(bookmarkKey, { id: point.id, offset });
+    const heading = point.closest(".note-chapter").querySelector("h2");
+    const end = headings[headings.indexOf(heading) + 1] || audit;
+    const chapterTop = heading.getBoundingClientRect().top;
+    const progress = (top - chapterTop) / (end.getBoundingClientRect().top - chapterTop);
+    tabState.write(bookmarkKey, { id: point.id, offset, progress });
   };
   window.addEventListener("pagehide", remember);
   // A fragment stays in the browser. Shared links still land on a real heading.

@@ -6,17 +6,6 @@
     @media (max-width:180px) {
       #ridges path { stroke-width:4 }
     }
-    @media (prefers-reduced-motion:no-preference) {
-      @keyframes develop {
-        from { opacity:.35 }
-        to { opacity:1 }
-      }
-      #ridges path { animation:develop .52s both }
-      #ridges path:nth-child(n+4) { animation-delay:.08s }
-      #ridges path:nth-child(n+9) { animation-delay:.16s }
-      #ridges path:nth-child(n+14) { animation-delay:.24s }
-      #ridges path:nth-child(n+19) { animation-delay:.32s }
-    }
   </style>
   <defs>
     <g id="ridges" stroke-linecap="round" stroke-width="3.5">
