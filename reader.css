@@ -40,12 +40,19 @@
 .reader-quiet .toc-mobile { transform: translateY(-100%); }
 @media (min-width: 1024px) {
   /* Split the rail and gap equally between the margins without reflowing text. */
-  .reader-header, .note-body { transition: transform .2s ease-in-out; }
+  .reader-header, .note-body { transition: transform .38s cubic-bezier(.3, 0, .35, 1); }
   .reader-quiet :is(.reader-header, .note-body) {
     transform: translateX(calc((var(--rail) + var(--gap)) / -2));
+    transition: transform .42s cubic-bezier(.33, 0, .32, 1) .035s;
   }
-  .reader-rail, .reader-dock { transition: opacity .1s ease .1s; }
-  .reader-quiet :is(.reader-rail, .reader-dock) { transition-delay: 0s; }
+  /* Fade the controls before the text reaches them, then bring them back together. */
+  .reader-rail, .reader-dock {
+    transition: opacity .21s ease-out .18s, transform .27s cubic-bezier(.22, 0, .25, 1) .14s;
+  }
+  .reader-quiet :is(.reader-rail, .reader-dock) {
+    transform: translateX(-12px);
+    transition: opacity .15s ease-in, transform .18s ease-in;
+  }
 }
 @media (max-width: 1023px) {
   .reader-quiet .reader-dock { transform: translateY(100%); }

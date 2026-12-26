@@ -66,7 +66,8 @@
   });
   apply();
 
-  // Use a small threshold in each direction to avoid flicker on touch screens.
+  // On desktop, ignore small trackpad reversals so the reading column stays put.
+  const desktop = matchMedia("(min-width: 1024px)");
   const dialogs = [...document.querySelectorAll("dialog")];
   let origin = scrollY;
   function showNav() {
@@ -82,10 +83,10 @@
     }
     if (page.classList.contains("reader-quiet")) {
       origin = Math.max(origin, y);
-      if (origin - y > 8) showNav();
+      if (origin - y > (desktop.matches ? 18 : 8)) showNav();
     } else {
       origin = Math.min(origin, y);
-      if (y - origin > 44) {
+      if (y - origin > (desktop.matches ? 64 : 44)) {
         page.classList.add("reader-quiet");
         origin = y;
       }
