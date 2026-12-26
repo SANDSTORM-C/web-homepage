@@ -41,11 +41,15 @@
     return copy.textContent.replace(/\s/g, "").length;
   });
   const plot = document.querySelector(".chapter-plot");
+  let previewIndex = -1;
   if (plot) {
     const total = (lengths.reduce((sum, n) => sum + n, 0) / 10000).toFixed(2);
     const figure = plot.closest("figure");
-    figure.querySelector(".dot-screen").dataset.dots = total;
-    figure.querySelector(".fallback").textContent = total;
+    const screen = figure.querySelector(".dot-screen");
+    const fallback = figure.querySelector(".fallback");
+    const unit = figure.querySelector(".length-unit");
+    const label = figure.querySelector(".length-stats .mono-kicker");
+    screen.dataset.dots = fallback.textContent = total;
     figure.setAttribute("aria-label", `全文约 ${total} 万字，各章篇幅对比`);
     plot.setAttribute("aria-label", "各章正文字符数，含表格和代码。" +
       lengths.map((n, i) => `第${i + 1} 章 ${n} 字符`).join("，"));
@@ -55,20 +59,41 @@
     links.className = "plot-links";
     links.setAttribute("aria-label", "按篇幅选择章节");
     const caption = figure.querySelector("figcaption span:last-child");
-    const defaultText = "点击柱子跳转到对应章节";
+    const defaultText = "选择柱子，跳转到对应章节";
+    const preview = (index = -1) => {
+      if (index === previewIndex) return;
+      previewIndex = index;
+      const link = links.children[index];
+      screen.dataset.dots = fallback.textContent = link ? String(lengths[index]) : total;
+      unit.textContent = link ? "字" : "万字";
+      label.textContent = link ? "CH " + link.textContent : "TOTAL";
+      caption.textContent = link ? link.dataset.title : defaultText;
+      paint(screen);
+      paint(plot);
+    };
+    let hovered = -1;
     document.querySelectorAll(".note-chapter h2").forEach((heading, i) => {
       const link = document.createElement("a");
       const title = heading.querySelector(".chapter-title").textContent;
-      const label = title + " · " + lengths[i] + " 字";
       link.href = "#" + heading.id;
       link.textContent = String(i + 1).padStart(2, "0");
-      link.setAttribute("aria-label", link.textContent + " " + label);
-      link.addEventListener("focus", () => caption.textContent = label);
-      link.addEventListener("mouseenter", () => caption.textContent = label);
+      link.dataset.title = title;
+      link.setAttribute("aria-label", link.textContent + " " + title + " · " + lengths[i] + " 字");
+      link.addEventListener("focus", () => preview(i));
+      link.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch") return;
+        hovered = i;
+        preview(i);
+      });
       links.append(link);
     });
-    links.addEventListener("mouseleave", () => caption.textContent = defaultText);
-    links.addEventListener("focusout", () => caption.textContent = defaultText);
+    links.addEventListener("pointerleave", () => {
+      hovered = -1;
+      preview(Array.from(links.children).indexOf(document.activeElement));
+    });
+    links.addEventListener("focusout", (event) => {
+      if (!links.contains(event.relatedTarget)) preview(hovered);
+    });
     figure.querySelector(".plot-scale").hidden = true;
     plot.parentElement.append(links);
     caption.textContent = defaultText;
@@ -115,9 +140,11 @@
       }
     } else if (plotMode) {
       const max = Math.log1p(Math.max(...lengths) / 100);
+      const muted = style.getPropertyValue("--ink-3");
       lengths.forEach((length, i) => {
         const level = Math.round(rows * Math.log1p(length / 100) / max);
-        const light = i === lengths.length - 1 ? red : ink;
+        const selected = previewIndex === -1 || previewIndex === i;
+        const light = i === lengths.length - 1 ? red : selected ? ink : muted;
         for (let y = 0; y < rows; y++) {
           for (let x = 0; x < 3; x++) dot(i * 4 + x, y, y < rows - level ? off : light);
         }
@@ -210,6 +237,15 @@
     const data = window.PRIVACY_SEARCH_DATA || {};
     const disc = dialog.querySelector(".dot-disc");
     const content = dialog.querySelector(".search-content");
+    const syncSearchFade = () => {
+      content.classList.toggle("can-scroll", content.scrollHeight - content.clientHeight - content.scrollTop > 2);
+    };
+    content.addEventListener("scroll", syncSearchFade, { passive: true });
+    if (window.ResizeObserver) {
+      const sizeObserver = new ResizeObserver(syncSearchFade);
+      sizeObserver.observe(content);
+      sizeObserver.observe(results);
+    }
     const isNotes = Boolean(document.querySelector(".notes-page"));
     const maxResults = 30;
     const maxRelated = 24;
@@ -907,6 +943,8 @@
   };
   sizeArticle();
   window.addEventListener("resize", sizeArticle);
+  // A locally served font can still arrive after the first layout.
+  document.fonts?.ready.then(sizeCode);
 
   /* ---------- Two-level reader navigation ---------- */
   const progress = document.querySelector(".reading-progress i");
