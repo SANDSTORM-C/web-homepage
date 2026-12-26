@@ -31,13 +31,22 @@
   }
 }
 
-/* Keep the space for navigation intact while it is out of view. */
+/* Immersive reading */
 .toc-actions { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
 .toc-actions .toc-search { flex: 1; margin: 0; }
 [data-reader-open] { font: 400 16px/1 var(--sans); }
 .reader-rail, .reader-dock, .toc-mobile { transition: opacity .18s ease, transform .18s ease; }
 .reader-quiet :is(.reader-rail, .reader-dock, .toc-mobile) { opacity: 0; pointer-events: none; }
 .reader-quiet .toc-mobile { transform: translateY(-100%); }
+@media (min-width: 1024px) {
+  /* Split the rail and gap equally between the margins without reflowing text. */
+  .reader-header, .note-body { transition: transform .2s ease-in-out; }
+  .reader-quiet :is(.reader-header, .note-body) {
+    transform: translateX(calc((var(--rail) + var(--gap)) / -2));
+  }
+  .reader-rail, .reader-dock { transition: opacity .1s ease .1s; }
+  .reader-quiet :is(.reader-rail, .reader-dock) { transition-delay: 0s; }
+}
 @media (max-width: 1023px) {
   .reader-quiet .reader-dock { transform: translateY(100%); }
 }
