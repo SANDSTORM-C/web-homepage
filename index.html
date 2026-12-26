@@ -29,9 +29,10 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" as="font" crossorigin type="font/woff2" href="fonts/noto-sans-sc-light.woff2">
-  <link rel="stylesheet" href="app.css?v=20261226-1">
+  <link rel="stylesheet" href="app.css?v=20261226-2">
   <script src="search-index.js?v=20261226-1" defer></script>
   <script src="site.js?v=20261226-1" defer></script>
+  <script src="dial.js?v=20261226-2" defer></script>
 </head>
 <body class="home-page" id="top">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -69,8 +70,27 @@
             <span class="readout-foot">星期三 <span class="mono-kicker">2026</span></span>
           </a>
         </div>
-        <div class="impression" aria-hidden="true">
-          <img src="fingerprint.svg" width="550" height="418" alt="">
+        <div class="impression">
+          <div class="dial">
+            <div class="dial-face">
+              <div class="print" aria-hidden="true">
+                <img src="fingerprint.svg?v=2" alt="" draggable="false" width="400" height="400">
+                <span class="aperture"></span>
+              </div>
+              <svg class="scale" viewBox="-240 -240 480 480" aria-hidden="true"></svg>
+            </div>
+            <div class="dial-controls">
+              <button class="icon-button" type="button" aria-label="上一章"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <a class="dial-link" href="notes.html">
+                <span class="num"></span><span class="dial-name"></span><span class="dial-action">阅读本章</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </a>
+              <button class="icon-button" type="button" aria-label="下一章"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
+          <button type="button" class="dial-open" aria-controls="dial-dialog" aria-haspopup="dialog">
+            章节转盘 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"/></svg>
+          </button>
         </div>
         <div class="resume" hidden>
           <a href="notes.html" class="resume-link">
@@ -267,6 +287,22 @@
       <a class="tab" href="notes.html">全文</a>
     </nav>
   </div>
+  <dialog id="dial-dialog" aria-labelledby="dial-title">
+    <div class="dial-panel">
+      <div class="search-head">
+        <h2 id="dial-title">章节转盘</h2>
+        <form method="dialog"><button class="icon-button" aria-label="收起转盘" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+      </div>
+      <div class="dial-slot"></div>
+      <div class="dial-details" aria-live="polite" aria-atomic="true">
+        <p class="dial-meta"><span class="mono-kicker"></span><span class="dial-stats"></span></p>
+        <h3 class="dial-title"></h3>
+        <p class="dial-summary"></p>
+      </div>
+      <p class="dial-guide">沿刻度滑动选章，轻触指纹翻到下一章</p>
+      <div class="dial-footer"></div>
+    </div>
+  </dialog>
   <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
     <div class="search-panel">
       <div class="search-head">

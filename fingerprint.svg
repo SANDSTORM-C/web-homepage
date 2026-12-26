@@ -1,12 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 418" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="75 9 400 400" fill="none">
   <style>
     #ridges path { stroke:#f4f4f4 }
     #ridges path:nth-child(4n) { stroke:#b1b3b3 }
     #ridges path:nth-child(7n) { stroke-width:2.25 }
-    @media (max-width:300px) {
+    @media (max-width:180px) {
       #ridges path { stroke-width:4 }
-      #left { stroke-width:2.5 }
-      .scale { display:none }
     }
     @media (prefers-reduced-motion:no-preference) {
       @keyframes develop {
@@ -49,17 +47,7 @@
       <path d="M-2.5 181.3C0.4 179.6 3.2 177.7 5.9 175.9M14.8 169.4C18.1 166.6 21.2 163.8 24 161 43 143 54 124 72 124 77.5 124 83.1 127.5 89.5 133.1"/>
       <path d="M25.9 174.1C26.3 173.7 26.6 173.4 27 173 35 165 42 158 48 153"/>
     </g>
-    <pattern id="ticks" y="69" width="16" height="56" patternUnits="userSpaceOnUse">
-      <path d="M0 0.5h13M0 14.5h6M0 28.5h6M0 42.5h6" stroke="#6f7070"/>
-    </pattern>
-    <g id="left">
-      <path d="M12 52V32h20m-20 334v20h20" stroke="#9b9d9d"/>
-      <path fill="url(#ticks)" class="scale" d="M16 69h16v281H16z"/>
-      <path d="M10 209.5h28m-14-7v14" stroke="#b1b3b3"/>
-    </g>
   </defs>
-  <use href="#left"/>
-  <use href="#left" transform="translate(550) scale(-1 1)"/>
   <g transform="translate(270 218) rotate(28)">
     <use href="#ridges" stroke="#f4f4f4"/>
   </g>
