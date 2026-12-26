@@ -41,10 +41,15 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://privacy.localhost.cc/notes.html#article","url":"https://privacy.localhost.cc/notes.html","mainEntityOfPage":{"@id":"https://privacy.localhost.cc/notes.html#webpage"},"headline":"Android 隐私实践笔记","alternativeHeadline":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","name":"国产定制 Android 隐私实践指南","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","inLanguage":"zh-CN","dateModified":"2026-12-17","wordCount":11930,"isAccessibleForFree":true,"articleSection":"Android 隐私与系统组件","keywords":["国产手机隐私","Android 隐私实践笔记","免 root 卸载预装应用","Shizuku 教程","Canta 使用教程","InstallerX Revived","Dhizuku","输入法隐私","关闭系统更新","网络层拦截","安卓回滚"],"about":["Android","隐私保护","系统组件","国产定制 ROM"],"mentions":[{"@type":"SoftwareApplication","name":"Shizuku","url":"https://github.com/RikkaApps/Shizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Canta","url":"https://github.com/samolego/Canta","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"InstallerX Revived","url":"https://github.com/wxxsfxyzm/InstallerX-Revived","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Dhizuku","url":"https://github.com/iamr0s/Dhizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"}],"audience":{"@type":"Audience","audienceType":"国产定制 Android 用户"},"author":{"@id":"https://privacy.localhost.cc/#publisher"},"publisher":{"@id":"https://privacy.localhost.cc/#publisher"},"isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"image":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebPage","@id":"https://privacy.localhost.cc/notes.html#webpage","url":"https://privacy.localhost.cc/notes.html","name":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"inLanguage":"zh-CN","dateModified":"2026-12-17","breadcrumb":{"@id":"https://privacy.localhost.cc/notes.html#breadcrumb"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebSite","@id":"https://privacy.localhost.cc/#website","name":"隐私实践笔记","alternateName":"Android 隐私实践笔记","url":"https://privacy.localhost.cc/","inLanguage":"zh-CN","publisher":{"@id":"https://privacy.localhost.cc/#publisher"}},{"@type":"BreadcrumbList","@id":"https://privacy.localhost.cc/notes.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"项目主页","item":"https://privacy.localhost.cc/"},{"@type":"ListItem","position":2,"name":"Android 隐私实践笔记","item":"https://privacy.localhost.cc/notes.html"}]},{"@type":"Organization","@id":"https://privacy.localhost.cc/#publisher","name":"隐私实践笔记","url":"https://privacy.localhost.cc/","logo":{"@type":"ImageObject","url":"https://privacy.localhost.cc/favicon.png"}}]}</script>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preload" as="font" crossorigin type="font/woff2" href="fonts/noto-sans-sc-light.woff2">
-  <link rel="stylesheet" href="app.css?v=20261226-2">
-  <script src="search-index.js?v=20261226-1" defer></script>
-  <script src="site.js?v=20261226-1" defer></script>
+  <link rel="stylesheet" href="app.css?v=20261226-3">
+  <link rel="stylesheet" href="reader.css?v=20261226-3">
+  <script src="search-index.js?v=20261226-3" defer></script>
+  <script src="site.js?v=20261226-3" defer></script>
+  <script src="reader.js?v=20261226-3" defer></script>
+  <script src="offline.js?v=20261226-3" defer></script>
 </head>
 <body class="notes-page" id="top">
   <a class="skip-link" href="#note-content">跳到笔记正文</a>
@@ -54,6 +59,7 @@
       <div class="reader-toolbar">
         <div class="toolbar-lead"><a class="icon-button" href="index.html" aria-label="返回项目概览"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a><span class="mono" id="reader-index">( 01 / 13 )</span></div>
         <div class="toolbar-actions">
+          <button class="icon-button" type="button" data-reader-open hidden aria-haspopup="dialog" aria-controls="reader-settings" aria-label="阅读设置" title="阅读设置">Aa</button>
           <button class="icon-button" type="button" data-search-open aria-keyshortcuts="/" aria-haspopup="dialog" aria-label="搜索笔记"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg></button>
           <button class="icon-button" type="button" data-support-open title="支持相关工具项目" aria-label="支持相关工具项目" aria-haspopup="dialog" aria-controls="support-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2S4.6 15.8 4.6 10a4.3 4.3 0 0 1 7.4-2.9 4.3 4.3 0 0 1 7.4 2.9c0 5.8-7.4 10.2-7.4 10.2Z"/></svg></button>
         </div>
@@ -106,10 +112,13 @@
   <li><a href="#section-11"><span class="toc-num">11</span><span>建议操作顺序</span></a></li>
   <li><a href="#section-12"><span class="toc-num">12</span><span>回滚</span></a></li>
   <li><a href="#section-13"><span class="toc-num">13</span><span>结语</span></a></li></ol>
-              <button class="toc-search" type="button" data-search-open aria-keyshortcuts="/" aria-haspopup="dialog" aria-label="搜索笔记">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg>
-                搜索笔记 <kbd>/</kbd>
-              </button>
+              <div class="toc-actions">
+                <button class="toc-search" type="button" data-search-open aria-keyshortcuts="/" aria-haspopup="dialog" aria-label="搜索笔记">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg>
+                  搜索笔记 <kbd>/</kbd>
+                </button>
+                <button class="icon-button" type="button" data-reader-open hidden aria-haspopup="dialog" aria-controls="reader-settings" aria-label="阅读设置" title="阅读设置">Aa</button>
+              </div>
             </nav>
           </aside>
         </div>
@@ -1135,9 +1144,64 @@ adb shell pm enable com.android.updater
     <div class="reader-controls">
       <a class="icon-button" href="index.html" aria-label="返回主页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z"/></svg></a>
       <button class="icon-button" type="button" data-search-open aria-label="搜索笔记" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6"/></svg></button>
+      <button class="icon-button" type="button" data-reader-open hidden aria-haspopup="dialog" aria-controls="reader-settings" aria-label="阅读设置" title="阅读设置">Aa</button>
       <a class="pill pill-light" id="next-chapter" href="#section-01"><span>开始阅读</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
     </div>
   </nav>
+  <dialog id="reader-settings" aria-labelledby="reader-settings-title">
+    <form method="dialog" class="reading-options" autocomplete="off">
+      <header class="search-head">
+        <h2 id="reader-settings-title">阅读设置</h2>
+        <button class="icon-button" type="submit" aria-label="关闭阅读设置" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="reading-options-body">
+        <div class="type-sample" aria-hidden="true">
+          <div>
+            <span class="mono-kicker">SIZE / PX</span>
+            <span class="display"><canvas class="dot-screen" data-dots="16"></canvas><span class="fallback">16</span></span>
+          </div>
+          <p>检查应用权限，<br>保护个人信息。</p>
+        </div>
+        <div class="reading-row" role="radiogroup" aria-labelledby="size-label">
+          <span id="size-label">字号</span>
+          <div class="reading-choices">
+            <label><input type="radio" name="size" value="14"><span>14</span></label>
+            <label><input type="radio" name="size" value="16" checked><span>16</span></label>
+            <label><input type="radio" name="size" value="18"><span>18</span></label>
+            <label><input type="radio" name="size" value="20"><span>20</span></label>
+          </div>
+        </div>
+        <div class="reading-row" role="radiogroup" aria-labelledby="leading-label">
+          <span id="leading-label">行距</span>
+          <div class="reading-choices">
+            <label><input type="radio" name="leading" value="1.6"><span>紧凑</span></label>
+            <label><input type="radio" name="leading" value="1.88" checked><span>标准</span></label>
+            <label><input type="radio" name="leading" value="2.16"><span>宽松</span></label>
+          </div>
+        </div>
+        <div class="reading-row" role="radiogroup" aria-labelledby="measure-label">
+          <span id="measure-label">正文宽度</span>
+          <div class="reading-choices">
+            <label><input type="radio" name="measure" value="narrow"><span>窄</span></label>
+            <label><input type="radio" name="measure" value="normal" checked><span>标准</span></label>
+            <label><input type="radio" name="measure" value="wide"><span>宽</span></label>
+          </div>
+        </div>
+        <label class="reading-switch">
+          <span>沉浸模式<small id="immersive-hint">下滑收起导航，上滑或轻点正文恢复。</small></span>
+          <input type="checkbox" name="immersive" role="switch" aria-label="沉浸模式" aria-describedby="immersive-hint" checked>
+        </label>
+        <div class="reading-offline">
+          <span data-offline-status role="status" hidden></span>
+          <button type="button" data-install-app hidden>安装应用</button>
+        </div>
+      </div>
+      <footer class="reading-actions">
+        <button class="pill" type="reset">恢复默认</button>
+        <button class="pill pill-light" type="submit">完成</button>
+      </footer>
+    </form>
+  </dialog>
   <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
     <div class="search-panel">
       <div class="search-head">
