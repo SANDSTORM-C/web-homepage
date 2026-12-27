@@ -1,0 +1,63 @@
+/* Keep native history, focus and fragment scrolling during document changes. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition { background: var(--void); }
+  ::view-transition-group(chapter-digits) {
+    animation-duration: 440ms;
+    animation-timing-function: cubic-bezier(.43, .02, .2, 1);
+  }
+  ::view-transition-old(chapter-digits), ::view-transition-new(chapter-digits) {
+    height: 100%; object-fit: contain; mix-blend-mode: normal;
+  }
+  ::view-transition-old(chapter-digits) { animation: leave-page 120ms 125ms ease-in both; }
+  ::view-transition-new(chapter-digits) { animation: enter-page 165ms 185ms ease-out both; }
+  /* The cover LEDs reverse polarity as they cross the edge of the white card. */
+  :root:has(.notes-page)::view-transition-old(chapter-digits) {
+    animation: leave-page 120ms 125ms ease-in both, invert-leds 80ms 40ms both;
+  }
+  :root:has(.home-page)::view-transition-new(chapter-digits) {
+    animation: enter-page 165ms 185ms ease-out both, invert-leds 80ms 190ms reverse both;
+  }
+  ::view-transition-old(root), :root::view-transition-old(chapter-digits):only-child {
+    animation: leave-page 135ms ease-in both;
+  }
+  ::view-transition-new(root), :root::view-transition-new(chapter-digits):only-child {
+    animation: enter-page 240ms 135ms ease-out both;
+  }
+  @keyframes invert-leds { to { filter: invert(1); } }
+  @keyframes leave-page { to { opacity: 0; } }
+  @keyframes enter-page { from { opacity: 0; } }
+}
+
+.last-impression {
+  display: grid; justify-items: center; gap: 20px;
+  padding-block: clamp(24px, 5vh, 54px); color: var(--paper);
+}
+.last-impression svg, .last-impression img {
+  width: clamp(144px, 26vh, 220px); max-width: 70%; height: auto; aspect-ratio: 1;
+}
+.last-impression img { object-fit: contain; transform: scale(.8); }
+.last-impression figcaption { font: 400 22px/1.5 var(--sans); }
+.last-impression .tick { stroke: var(--ink-3); stroke-width: 5; }
+.last-impression .ridge { stroke-width: 3.5; }
+.last-impression .ridge:nth-child(4n) { stroke: var(--ink-2); }
+.last-impression .ridge:nth-child(7n) { stroke-width: 2.25; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .last-impression.waiting .ridge, .last-impression.waiting figcaption { opacity: 0; }
+  .last-impression.drawing .tick {
+    animation: tick-pulse 760ms var(--delay) both;
+  }
+  .last-impression.drawing .ridge {
+    stroke-dasharray: 1;
+    animation: trace-ridge 920ms calc(520ms + var(--delay)) cubic-bezier(.35, .05, .2, 1) both;
+  }
+  .last-impression.drawing figcaption { animation: sign-off 540ms 1400ms ease-out both; }
+  @keyframes tick-pulse {
+    0% { stroke: var(--rule); }
+    12%, 70% { stroke: var(--ink); }
+    100% { stroke: var(--ink-3); }
+  }
+  @keyframes trace-ridge { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes sign-off { from { opacity: 0; transform: translateY(6px); } }
+}

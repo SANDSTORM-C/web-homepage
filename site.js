@@ -99,6 +99,8 @@
     caption.textContent = defaultText;
   }
 
+  // Resizing the search panel (including the on-screen keyboard) preserves the current LED frame.
+  let discRows = GLYPHS["?"];
   const paint = (canvas, frame) => {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
@@ -132,9 +134,11 @@
     if (disc) {
       const empty = canvas.closest(".is-empty");
       for (let y = 0; y < 13; y++) {
+        const row = discRows[y - 3] || "";
+        const start = (13 - row.length) / 2;
         for (let x = 0; x < 13; x++) {
           if (Math.hypot(x - 6, y - 6) > 6.35) continue;
-          const on = empty ? x === 6 && y === 6 : GLYPHS["?"][y - 3]?.[x - 4] === "1";
+          const on = empty ? x === 6 && y === 6 : row[x - start] === "1";
           dot(x, y, on ? (empty ? red : ink) : off);
         }
       }
@@ -278,7 +282,44 @@
     const meta = dialog.querySelector("#search-meta");
     const data = window.PRIVACY_SEARCH_DATA || {};
     const disc = dialog.querySelector(".dot-disc");
+    const title = dialog.querySelector("#search-title");
     const content = dialog.querySelector(".search-content");
+    // Only the LEDs animate. The actual search results and keyboard targets update immediately.
+    let discFrame;
+    let finalRows = discRows;
+    const finishDisc = () => {
+      cancelAnimationFrame(discFrame);
+      discRows = finalRows;
+      paint(disc);
+    };
+    const showDisc = (value) => {
+      if (value === disc.dataset.dots) return paint(disc);
+      cancelAnimationFrame(discFrame);
+      const initialQuestion = value === "?" && !disc.hasAttribute("data-dots");
+      disc.dataset.dots = value;
+      const digits = Array.from(value, ch => GLYPHS[ch]);
+      finalRows = GLYPHS["?"].map((_, y) => digits.map(glyph => glyph[y]).join("0"));
+      if (!value || initialQuestion || reduced.matches) return finishDisc();
+
+      // Erase seven rows, then light the new count. Clearing only needs the second pass.
+      const startRows = discRows;
+      const firstStep = value === "?" ? 7 : 0;
+      if (firstStep) discRows = [];
+      paint(disc);
+      const start = performance.now();
+      let row = firstStep;
+      const tick = now => {
+        const step = firstStep + Math.floor((now - start) / 18);
+        if (step >= 14 || reduced.matches || !dialog.open) return finishDisc();
+        if (step > row) {
+          row = step;
+          discRows = finalRows.map((line, i) => i >= row ? startRows[i] : i < row - 7 ? line : "");
+          paint(disc);
+        }
+        discFrame = requestAnimationFrame(tick);
+      };
+      discFrame = requestAnimationFrame(tick);
+    };
     const syncSearchFade = () => {
       content.classList.toggle("can-scroll", content.scrollHeight - content.clientHeight - content.scrollTop > 2);
     };
@@ -621,7 +662,8 @@
       dialog.classList.toggle("has-query", Boolean(query));
       dialog.classList.remove("is-empty");
       if (!query) {
-        paint(disc);
+        title.textContent = "搜索笔记";
+        showDisc("?");
         if (meta) meta.textContent = originalMeta;
         return;
       }
@@ -629,28 +671,33 @@
       const { primary, related } = chooseResults(analysis);
       const shownPrimary = primary.slice(0, maxResults);
       const shownRelated = related.slice(0, maxRelated);
-      const directCount = shownPrimary.filter((item) => item.directWeight > 0).length;
-      if (meta) {
-        if (!primary.length && !related.length) meta.textContent = "没有找到相关内容";
-        else if (primary.length) {
-          let message = directCount
-            ? `找到 ${primary.length} 条${directCount === primary.length ? "直接命中" : "优先结果"}`
-            : `按问题定位到 ${primary.length} 条相关内容`;
-          if (related.length) message += ` · 另有 ${related.length} 条相关结果`;
-          if (primary.length > shownPrimary.length) message += ` · 显示前 ${shownPrimary.length} 条`;
-          meta.textContent = message;
-        } else {
-          meta.textContent = `没有直接命中 · 收起 ${related.length} 条相关结果`;
-        }
-      }
-      if (!primary.length && !related.length) {
+      // Count the unique result links offered here, including the collapsed group.
+      const count = shownPrimary.length + shownRelated.length;
+      if (!count) {
         dialog.classList.add("is-empty");
-        paint(disc);
+        title.textContent = "搜索笔记";
+        showDisc("");
+        if (meta) meta.textContent = "没有找到相关内容";
         const empty = document.createElement("div");
         empty.className = "search-empty";
-        empty.textContent = "试试工具名、功能或报错信息，也可以直接输入问题。";
+        empty.textContent = "试试工具名、报错信息，或直接输入问题。";
         results.append(empty);
         return;
+      }
+      title.textContent = "搜索结果";
+      showDisc(String(count));
+      const directCount = shownPrimary.filter((item) => item.directWeight > 0).length;
+      const groupName = directCount
+        ? (directCount === shownPrimary.length ? "直接命中" : "优先结果")
+        : "相关问题";
+      if (meta) {
+        const total = document.createElement("span");
+        if (disc.classList.contains("is-painted")) total.className = "sr-only";
+        total.textContent = `共 ${count} 条结果。`;
+        meta.replaceChildren(total);
+        if (shownPrimary.length && shownRelated.length) {
+          meta.append(`${groupName} ${shownPrimary.length} 条 · 相关 ${shownRelated.length} 条`);
+        } else meta.append("按相关性排序");
       }
       const buildResult = (item, highlightTerms, isRelated) => {
         const { doc } = item;
@@ -708,9 +755,7 @@
       if (shownPrimary.length) {
         const group = document.createElement("div");
         group.className = "search-group";
-        group.textContent = directCount
-          ? (directCount === shownPrimary.length ? "直接命中" : "优先结果")
-          : "相关问题";
+        group.textContent = groupName;
         results.append(group);
         shownPrimary.forEach((item) => {
           const highlightTerms = item.directWeight > 0
@@ -723,7 +768,8 @@
         const details = document.createElement("details");
         details.className = "search-related";
         const summary = document.createElement("summary");
-        summary.textContent = `相关结果 · ${related.length} 条`;
+        summary.textContent = "相关结果";
+        details.open = !shownPrimary.length;
         details.append(summary);
         shownRelated.forEach((item) => {
           details.append(buildResult(item, [...item.matchedTerms, ...analysis.intentTerms], true));
@@ -738,7 +784,10 @@
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener("close", () => {
-      if (!dialog.open) syncAddress("");
+      if (!dialog.open) {
+        finishDisc();
+        syncAddress("");
+      }
     });
     document.addEventListener("keydown", (event) => {
       if (event.key !== "/" || event.isComposing || event.repeat || event.defaultPrevented ||

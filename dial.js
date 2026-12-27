@@ -52,7 +52,7 @@
       const t = a + j * step / 11;
       ticks.push(`M${point(t, 189)}L${point(t, j === 0 ? 204 : 195)}`);
     }
-    node("path", { d: ticks.join("") }, group);
+    node("path", { d: ticks.join(""), class: "ticks" }, group);
     const [x, y] = point(a, 222);
     node("text", { x, y }, group).textContent = number;
     node("path", { d: arc(start, end, 192), class: "hit-area" }, group);
@@ -99,6 +99,15 @@
   let index;
   let available = [];
   let previewTimer;
+  let drag;
+  let glide;
+  const setAngle = value => dial.style.setProperty("--angle", angle(value) + "deg");
+
+  // Keep the trail on the numbered scale, separate from the saved reading arc.
+  function clearTrail() {
+    svg.querySelectorAll(".band, .ticks").forEach(el => el.getAnimations?.().forEach(a => a.cancel()));
+  }
+
   function feedback(from, to) {
     aperture.classList.add("show-icon");
     clearTimeout(previewTimer);
@@ -114,15 +123,21 @@
       label.animate([{ opacity: .45, transform: `translateY(${direction * 5}px)` },
         { opacity: 1, transform: "translateY(0)" }], { duration: 200, easing: "ease-out" });
     }
-    // Briefly light only the intervening ticks. Cancel a previous sweep on a quick reversal.
-    sections.forEach((sector, i) => {
-      const band = sector.querySelector(".band");
-      band.getAnimations().forEach(animation => animation.cancel());
-      if (chapters[i].item.hidden || (i - from) * (i - to) >= 0) return;
-      band.animate([{ stroke: "#b1b3b3" }, { stroke: "#2c2c2c" }], {
-        duration: 180, delay: 200 * Math.abs((i - from) / (to - from)),
+    // A direct jump sweeps the scale. During a drag each step leaves a short trail.
+    const turning = face.classList.contains("turning");
+    if (!turning) clearTrail();
+    for (let i = from; i !== to; i += direction) {
+      if (!available.includes(i)) continue;
+      sections[i].querySelectorAll(".band, .ticks").forEach(el => {
+        el.getAnimations().forEach(a => a.cancel());
+        el.animate([{ stroke: "#fff" }, {}], {
+          duration: 200, delay: (turning ? 60 : 210) * Math.abs((i - from) / (to - from)),
+        });
       });
-    });
+    }
+    if (turning) {
+      sections[to].querySelectorAll(".band, .ticks").forEach(el => el.getAnimations().forEach(a => a.cancel()));
+    }
   }
 
   function select(i, user = true) {
@@ -133,7 +148,7 @@
     sections[from]?.classList.remove("selected");
     sections[i].classList.add("selected");
     index = i;
-    dial.style.setProperty("--angle", angle(i) + "deg");
+    setAngle(i);
     face.setAttribute("aria-valuenow", i + 1);
     face.setAttribute("aria-valuetext", chapter.number + " " + chapter.name);
     link.href = chapter.href;
@@ -152,6 +167,8 @@
 
   // Preserve absolute chapter bearings even when just one category is visible.
   function syncDirectory() {
+    stopMotion();
+    clearTrail();
     const saved = chapters.findIndex(chapter => chapter.id === resume.dataset.chapter);
     const fraction = Number(resume.dataset.progress) || 0;
     available = [];
@@ -178,49 +195,133 @@
     face.focus({ preventScroll: true });
   });
 
-  const stepBy = n => select(available[(available.indexOf(index) + n + available.length) % available.length]);
+  function stepBy(n) {
+    stopMotion();
+    select(available[(available.indexOf(index) + n + available.length) % available.length]);
+  }
   // Clamp a drag to the nearest visible chapter, even with gaps in a category.
   const nearest = target => available.reduce((a, b) => Math.abs(a - target) <= Math.abs(b - target) ? a : b);
-  let tap;
+
+  function stopMotion() {
+    if (glide !== undefined) cancelAnimationFrame(glide);
+    glide = undefined;
+    drag = undefined;
+    face.classList.remove("turning");
+    if (index !== undefined) setAngle(index);
+  }
+
+  // The pointer moves continuously. The chapter changes only across a detent.
+  function turn(value) {
+    if (!reduced.matches && !face.classList.contains("turning")) {
+      clearTrail();
+      face.classList.add("turning");
+    }
+    const i = nearest(value);
+    if (i !== index) select(i);
+    if (reduced.matches) return;
+    setAngle(Math.max(available[0], Math.min(available.at(-1), value)));
+  }
+
+  function release(samples, time) {
+    const first = samples[0];
+    const last = samples.at(-1);
+    // Ignore a tap, a pause before release, or a short, jittery change of direction.
+    if (reduced.matches || samples.length < 3 || time - last.time > 65) return stopMotion();
+    const distance = last.value - first.value;
+    const speed = Math.abs(distance) / Math.max(40, time - first.time);
+    if (Math.abs(distance) < 1.35 || speed < .014) return stopMotion();
+
+    // A flick can travel up to three more chapters, never through a disabled stop.
+    const direction = Math.sign(distance);
+    const steps = Math.min(3, Math.ceil((speed - .013) * 55));
+    let end = index;
+    for (let i = 0; i < steps && available.includes(end + direction); i++) end += direction;
+    if (end === index) return stopMotion();
+    const start = performance.now();
+    const duration = 180 + 70 * Math.abs(end - last.value);
+    const coast = now => {
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      turn(end - (end - last.value) * (1 - t) ** 2);
+      // Paint the last frame before restoring CSS transitions, even at low frame rates.
+      glide = requestAnimationFrame(t < 1 ? coast : stopMotion);
+    };
+    glide = requestAnimationFrame(coast);
+  }
+
   function track(event) {
-    const box = face.getBoundingClientRect();
+    const { box, samples } = drag;
     const x = event.clientX - box.left - box.width / 2;
     const y = event.clientY - box.top - box.height / 2;
     if (Math.hypot(x, y) < box.width * .3) {
-      if (event.type === "pointerdown") tap = { x: event.clientX, y: event.clientY };
+      if (event.type === "pointerdown") drag.center = true;
+      samples.length = 0;
       return;
     }
-    tap = null;
     const a = Math.atan2(x, -y) / rad;
-    if (Math.abs(a) > span / 2 + step / 2) return;
-    const target = Math.round((a + span / 2) / step);
-    if (available.includes(target)) select(target);
-    else if (event.type === "pointermove") select(nearest(target));
+    const value = (a + span / 2) / step;
+    const target = Math.round(value);
+    if (!available.includes(target)) {
+      if (samples.length && Math.abs(a) <= span / 2 + step / 2) turn(nearest(target));
+      samples.length = 0;
+      return;
+    }
+    // Estimate angular velocity from the final 120 ms of uninterrupted travel.
+    const time = event.timeStamp;
+    while (samples.length && time - samples[0].time > 120) samples.shift();
+    const last = samples.at(-1);
+    if (last) {
+      const delta = value - last.value;
+      // Ignore stationary samples and discard a reversal or a jump across the gap.
+      if (Math.abs(delta) < .015 && target === index) return;
+      if (Math.abs(delta) > 3.5 || delta * (last.value - samples[0].value) < 0) {
+        samples.length = 0;
+        clearTrail();
+      }
+    }
+    samples.push({ value, time });
+    if (event.type === "pointerdown") select(target);
+    else turn(value);
   }
+  document.addEventListener("pointerdown", () => {
+    if (glide !== undefined) stopMotion();
+  }, true);
   face.addEventListener("pointerdown", event => {
-    if (event.button !== 0 || !event.isPrimary) return;
+    if (event.button !== 0 || !event.isPrimary || drag) return;
     face.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      box: face.getBoundingClientRect(), samples: [] };
     track(event);
   });
   face.addEventListener("pointermove", event => {
-    if (!face.hasPointerCapture(event.pointerId)) return;
-    if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 8) tap = null;
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+    drag.moved = true;
     track(event);
   });
   face.addEventListener("pointerup", event => {
-    if (face.hasPointerCapture(event.pointerId) && tap) stepBy(1);
-    tap = null;
+    if (drag?.id !== event.pointerId) return;
+    const { center, moved, samples } = drag;
+    drag = undefined;
+    if (center && !moved) stepBy(1);
+    else release(samples, event.timeStamp);
   });
-  face.addEventListener("pointercancel", () => { tap = null; });
+  face.addEventListener("lostpointercapture", event => {
+    if (drag?.id === event.pointerId) stopMotion();
+  });
+  window.addEventListener("blur", stopMotion);
+  window.addEventListener("pagehide", stopMotion);
+  document.addEventListener("visibilitychange", stopMotion);
+  reduced.addEventListener("change", () => { stopMotion(); clearTrail(); });
   face.addEventListener("keydown", event => {
     const position = available.indexOf(index);
     const keys = {
       ArrowRight: position + 1, ArrowLeft: position - 1, ArrowUp: position + 1,
       ArrowDown: position - 1, Home: 0, End: available.length - 1,
     };
-    if (event.key === "Enter") return link.click();
+    if (event.key === "Enter") { stopMotion(); return link.click(); }
     if (!Object.hasOwn(keys, event.key)) return;
     event.preventDefault();
+    stopMotion();
     select(available[Math.max(0, Math.min(available.length - 1, keys[event.key]))]);
   });
   previous.addEventListener("click", () => stepBy(-1));
@@ -229,6 +330,7 @@
   // Reuse the actual dial so the selection survives opening, closing and resizing.
   const compact = matchMedia("(max-width: 699px), (max-height: 500px)");
   function sync() {
+    stopMotion();
     face.inert = compact.matches && !dialog.open;
     if (!compact.matches && dialog.open) dialog.close();
   }

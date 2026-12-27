@@ -451,10 +451,17 @@ dialog::backdrop { background: var(--void); }
 .search-intro, .search-meta { text-align: center; }
 .search-intro { margin: clamp(12px, 8cqh, 50px) 0 8px; }
 .dot-disc { width: 130px; width: clamp(94px, 100cqh - 390px, 182px); aspect-ratio: 1; display: block; margin: 0 auto 24px; }
-.has-query:not(.is-empty) .dot-disc, .has-query .suggestions { display: none; }
-.has-query:not(.is-empty) .search-intro { margin-top: 10px; }
+.has-query .suggestions { display: none; }
+.has-query:not(.is-empty) .search-intro {
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  margin-block: 8px; text-align: left;
+}
+.has-query:not(.is-empty) .dot-disc { width: clamp(65px, 16cqh, 104px); margin: 0; flex: none; }
+.has-query:not(.is-empty) .search-caption { min-width: 148px; }
 .has-query:not(.is-empty) .search-intro h2 { font: 400 22px/1.4 var(--sans); }
-.search-meta { font-size: 13px; color: var(--ink-2); }
+.search-meta { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.has-query:not(.is-empty) .search-meta { text-align: left; margin-top: 4px; }
+.has-query:not(.is-empty) .search-results { margin-top: 0; }
 .suggestions { display: grid; margin-top: 24px; gap: 10px; }
 .suggestions button { display: flex; align-items: center; gap: 14px; padding: 14px 18px; min-height: 62px; background: var(--tile); border-radius: var(--radius); text-align: left; }
 .suggestions .num { color: var(--muted); }
@@ -466,7 +473,7 @@ dialog::backdrop { background: var(--void); }
 .search-field input { width: 100%; min-width: 0; height: 52px; outline: 0; color: var(--ink); font-size: 16px; }
 .search-field input::placeholder { color: var(--ink-2); }
 .search-field input::-webkit-search-cancel-button { filter: grayscale(1); }
-.search-submit { width: 52px; height: 52px; }
+.search-submit { width: 52px; height: 52px; transition-property: transform; }
 .search-dialog:not(.is-empty) .search-submit { background: var(--red); }
 .search-submit svg { width: 24px; height: 24px; }
 .search-results:not(:empty) { margin-top: 16px; }
@@ -525,9 +532,17 @@ dialog::backdrop { background: var(--void); }
   .suggestions button { min-height: 46px; padding-block: 10px; }
 }
 @container (height < 330px) {
-  .search-intro { margin: 0 auto 4px; }
-  .search-intro .dot-disc { display: none; }
+  .search-intro, .has-query:not(.is-empty) .search-intro {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin: 0 auto 4px; text-align: left;
+  }
+  .search-intro .dot-disc, .has-query:not(.is-empty) .dot-disc { width: clamp(52px, 22cqh, 65px); margin: 0; }
   .search-intro h2 { font: 400 22px/1.4 var(--sans); }
+  .search-meta { margin-top: 0; text-align: left; }
+  .search-group, .search-related summary { padding-block: 8px; }
+}
+@media (max-height: 500px) {
+  .search-dialog .search-panel { max-height: calc(100dvh - 2px); padding-block: 8px calc(10px + var(--safe)); }
 }
 @media (min-width: 600px) {
   :root { --pad: 24px; }
@@ -642,8 +657,8 @@ dialog::backdrop { background: var(--void); }
 .ready .dial-face:active { cursor: grabbing; }
 .dial-face .print { position: absolute; width: 64%; height: 64%; top: 18%; left: 18%; display: grid; place-items: center; }
 .dial-face img {
-  width: 100%; height: 100%; transform: rotate(calc((var(--angle, -126deg) + 126deg) * .07));
-  transition: transform .5s cubic-bezier(.2,.8,.2,1);
+  width: 100%; height: 100%; transform: rotate(calc((var(--angle, -126deg) + 126deg) * .1));
+  transition: transform .38s cubic-bezier(.25,.85,.27,1.09);
 }
 .aperture {
   position: absolute; display: grid; place-items: center; width: 48%; aspect-ratio: 1; border-radius: 50%;
@@ -662,7 +677,9 @@ dialog::backdrop { background: var(--void); }
   .sector:hover:not(.selected, .dimmed) .band { stroke: var(--ink-2); }
   .sector:hover text { fill: var(--ink); }
 }
-.needle { pointer-events: none; transform: rotate(var(--angle)); transition: transform .42s cubic-bezier(.2,.8,.2,1); fill: var(--red); stroke: var(--void); stroke-width: 4; paint-order: stroke; }
+.needle { pointer-events: none; transform: rotate(var(--angle)); transition: transform .32s cubic-bezier(.2,.8,.2,1); fill: var(--red); stroke: var(--void); stroke-width: 4; paint-order: stroke; }
+/* Follow the hand without lag, then let the dial settle into the nearest notch. */
+.dial-face.turning :is(img, .needle) { transition: none; }
 .dial-open, .dial-controls, .dial-action { display: none; }
 .ready .dial-controls, .dial-footer .dial-controls { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .dial-controls button { width: 44px; height: 44px; }
@@ -756,7 +773,7 @@ dialog::backdrop { background: var(--void); }
 @media (prefers-reduced-motion: no-preference) {
   .print.scanning::before {
     content: ""; position: absolute; inset: 0; background: url("fingerprint.svg?v=3") center / contain no-repeat;
-    opacity: .28; transform: rotate(calc((var(--angle) + 126deg) * .07));
+    opacity: .28; transform: rotate(calc((var(--angle) + 126deg) * .1));
   }
   .print.scanning img { animation: reveal-print .92s ease-in-out both; }
   .print.scanning::after {

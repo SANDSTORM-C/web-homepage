@@ -38,14 +38,66 @@
 .reader-rail, .reader-dock, .toc-mobile { transition: opacity .18s ease, transform .18s ease; }
 .reader-quiet :is(.reader-rail, .reader-dock, .toc-mobile) { opacity: 0; pointer-events: none; }
 .reader-quiet .toc-mobile { transform: translateY(-100%); }
+.reading-ruler { display: none; }
 @media (min-width: 1024px) {
   /* Split the rail and gap equally between the margins without reflowing text. */
-  .reader-header, .note-body { transition: transform .2s ease-in-out; }
+  .reader-header, .note-body { transition: transform .38s cubic-bezier(.3, 0, .35, 1); }
   .reader-quiet :is(.reader-header, .note-body) {
     transform: translateX(calc((var(--rail) + var(--gap)) / -2));
+    transition: transform .42s cubic-bezier(.33, 0, .32, 1) .035s;
   }
-  .reader-rail, .reader-dock { transition: opacity .1s ease .1s; }
-  .reader-quiet :is(.reader-rail, .reader-dock) { transition-delay: 0s; }
+  /* Fade the controls before the text reaches them, then bring them back together. */
+  .reader-rail, .reader-dock {
+    transition: opacity .21s ease-out .18s, transform .27s cubic-bezier(.22, 0, .25, 1) .14s;
+  }
+  .reader-quiet :is(.reader-rail, .reader-dock) {
+    transform: translateX(-12px);
+    transition: opacity .15s ease-in, transform .18s ease-in;
+  }
+}
+@media screen and (min-width: 1024px) {
+  .reading-ruler {
+    --edge: clamp(14px, 1.75vw, 40px);
+    position: fixed; z-index: 20; top: 50%; right: 0; transform: translateY(-50%);
+    display: flex; flex-direction: column; width: calc(var(--edge) + 36px);
+    height: min(68vh, 520px, 100vh - 68px);
+    visibility: hidden; opacity: 0; cursor: ns-resize; touch-action: none; user-select: none;
+  }
+  .reader-quiet:not(:has(dialog[open])) .reading-ruler.is-visible {
+    visibility: visible; opacity: 1;
+    transition: opacity .16s ease .34s, visibility 0s .34s;
+  }
+  .reading-ruler:focus-visible { outline: none; }
+  .ruler-segment { position: relative; flex: 1; }
+  .ruler-segment i {
+    position: absolute; right: var(--edge); top: 50%; width: 6px;
+    height: 1px; background: var(--rule); transition: width .16s ease, background-color .16s ease;
+  }
+  .ruler-segment i:nth-child(2) { top: 25%; }
+  .ruler-segment i:nth-child(4) { top: 75%; }
+  .ruler-segment .ruler-mark { top: 0; width: 15px; background: var(--ink-3); }
+  .ruler-mark::before { content: ""; position: absolute; inset: -5px -8px; cursor: pointer; }
+  .reading-ruler:is(:hover, :focus-visible, .is-dragging) i { background-color: var(--ink-3); }
+  .reading-ruler:is(:hover, :focus-visible, .is-dragging) .ruler-mark { width: 19px; background: var(--ink-2); }
+  .reading-ruler .ruler-mark:is(.is-current, :hover) { width: 23px; background: var(--ink); }
+  .ruler-dot {
+    position: absolute; right: calc(var(--edge) - 3px); transform: translateY(-50%);
+    width: 6px; height: 6px; border-radius: 50%; background: var(--red); pointer-events: none;
+  }
+  .ruler-info {
+    position: absolute; top: 50%; right: 35px; transform: translateY(-50%);
+    width: clamp(92px, 8.5vw, 164px); text-align: right; text-wrap: balance;
+    font-size: 13px; line-height: 1.45; opacity: 0; transition: opacity .14s;
+  }
+  .ruler-info .mono { display: block; color: var(--ink-2); font-size: 11px; margin-top: 4px; white-space: pre; }
+  .reading-ruler:is(:hover, :focus-visible, .is-dragging) .ruler-info { opacity: 1; }
+}
+@media (max-height: 399px) {
+  .ruler-segment i:nth-child(even) { display: none; }
+  .ruler-mark::before { inset-block: -3px; }
+}
+@media (max-height: 239px) {
+  .ruler-segment i:not(.ruler-mark) { display: none; }
 }
 @media (max-width: 1023px) {
   .reader-quiet .reader-dock { transform: translateY(100%); }
