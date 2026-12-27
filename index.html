@@ -31,11 +31,13 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preload" as="font" crossorigin type="font/woff2" href="fonts/noto-sans-sc-light.woff2">
-  <link rel="stylesheet" href="app.css?v=20261226-5">
-  <script src="search-index.js?v=20261226-5" defer></script>
-  <script src="site.js?v=20261226-5" defer></script>
-  <script src="dial.js?v=20261226-5" defer></script>
-  <script src="offline.js?v=20261226-5" defer></script>
+  <link rel="stylesheet" href="app.css?v=20261226-6">
+  <link rel="stylesheet" href="motion.css?v=20261226-6">
+  <script src="search-index.js?v=20261226-6" defer></script>
+  <script src="site.js?v=20261226-6" defer></script>
+  <script src="dial.js?v=20261226-6" defer></script>
+  <script src="motion.js?v=20261226-6" defer blocking="render"></script>
+  <script src="offline.js?v=20261226-6" defer></script>
 </head>
 <body class="home-page" id="top">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -326,9 +328,11 @@
       <div class="search-content">
         <div class="search-intro">
           <canvas class="dot-disc" aria-hidden="true"></canvas>
-          <h2 id="search-title">搜索笔记</h2>
+          <div class="search-caption">
+            <h2 id="search-title">搜索笔记</h2>
+            <p class="search-meta" id="search-meta" role="status">在本机搜索章节、工具或问题</p>
+          </div>
         </div>
-        <p class="search-meta" id="search-meta" role="status">在本机搜索章节、工具或问题</p>
         <div class="suggestions">
           <button type="button"><span class="num">( 1 )</span><span class="prompt">哪些应用需要保留？</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
           <button type="button"><span class="num">( 2 )</span><span class="prompt">如何管理应用权限？</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>

@@ -44,12 +44,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preload" as="font" crossorigin type="font/woff2" href="fonts/noto-sans-sc-light.woff2">
-  <link rel="stylesheet" href="app.css?v=20261226-5">
-  <link rel="stylesheet" href="reader.css?v=20261226-5">
-  <script src="search-index.js?v=20261226-5" defer></script>
-  <script src="site.js?v=20261226-5" defer></script>
-  <script src="reader.js?v=20261226-5" defer></script>
-  <script src="offline.js?v=20261226-5" defer></script>
+  <link rel="stylesheet" href="app.css?v=20261226-6">
+  <link rel="stylesheet" href="reader.css?v=20261226-6">
+  <link rel="stylesheet" href="motion.css?v=20261226-6">
+  <script src="search-index.js?v=20261226-6" defer></script>
+  <script src="site.js?v=20261226-6" defer></script>
+  <script src="reader.js?v=20261226-6" defer></script>
+  <script src="motion.js?v=20261226-6" defer blocking="render"></script>
+  <script src="offline.js?v=20261226-6" defer></script>
 </head>
 <body class="notes-page" id="top">
   <a class="skip-link" href="#note-content">跳到笔记正文</a>
@@ -1132,6 +1134,10 @@ adb shell pm enable com.android.updater
             <p class="audit-foot">版本与日期取自各项目 GitHub Releases，核对日 2026-12-16。资料可能再次过时，请以本机实测与上游最新说明为准。</p>
           </section>
 
+          <figure class="last-impression">
+            <img src="fingerprint.svg?v=3" alt="" loading="lazy" width="220" height="220">
+            <figcaption>隐私，从知情开始。</figcaption>
+          </figure>
           <div class="article-end">
             <div><span class="label">END OF NOTE</span><p>已到笔记末尾。</p></div>
             <a class="pill pill-light" href="index.html">返回项目概览 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
@@ -1211,9 +1217,11 @@ adb shell pm enable com.android.updater
       <div class="search-content">
         <div class="search-intro">
           <canvas class="dot-disc" aria-hidden="true"></canvas>
-          <h2 id="search-title">搜索笔记</h2>
+          <div class="search-caption">
+            <h2 id="search-title">搜索笔记</h2>
+            <p class="search-meta" id="search-meta" role="status">在本机搜索章节、工具或问题</p>
+          </div>
         </div>
-        <p class="search-meta" id="search-meta" role="status">在本机搜索章节、工具或问题</p>
         <div class="suggestions">
           <button type="button"><span class="num">( 1 )</span><span class="prompt">哪些应用需要保留？</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
           <button type="button"><span class="num">( 2 )</span><span class="prompt">如何管理应用权限？</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
