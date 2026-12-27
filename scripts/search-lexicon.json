@@ -1553,6 +1553,28 @@
       ]
     },
     {
+      "name": "regservice",
+      "when": [
+        "regservice",
+        "移动终端管理",
+        "中国移动组件",
+        "移动自注册",
+        "移动设备管理",
+        "中国移动上报",
+        "附近网络记录",
+        "上传应用清单"
+      ],
+      "ids": [
+        "part-39"
+      ],
+      "terms": [
+        "RegService",
+        "中国移动",
+        "com.miui.dmregservice",
+        "com.coloros.regservice"
+      ]
+    },
+    {
       "name": "guardprovider",
       "when": [
         "guardprovider",
@@ -1606,6 +1628,7 @@
       ],
       "ids": [
         "part-09",
+        "part-39",
         "part-10",
         "part-31"
       ],

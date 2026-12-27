@@ -1,5 +1,5 @@
 // Publish a new version with each release of the offline files.
-const version = "20261226-6";
+const version = "20261227-1";
 const scope = self.registration.scope;
 const prefix = `android-privacy:${encodeURIComponent(scope)}:`;
 const cacheName = prefix + version;

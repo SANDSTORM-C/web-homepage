@@ -10,12 +10,12 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://privacy.localhost.cc/notes.html">
   <meta property="og:title" content="国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA">
-  <meta property="og:description" content="完整收录 Android 隐私实践笔记：免 root 清理预装、输入法隐私、OTA、网络层与回滚。附 13 章正文、18 处命令与 17 张表格。">
+  <meta property="og:description" content="完整收录 Android 隐私实践笔记：免 root 清理预装、输入法隐私、OTA、网络层与回滚。附 13 章正文、20 处命令与 18 张表格。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://privacy.localhost.cc/notes.html">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:image:type" content="image/png">
-  <meta property="article:modified_time" content="2026-12-17T12:25:00+08:00">
+  <meta property="article:modified_time" content="2026-12-27T15:06:29+08:00">
   <meta property="article:section" content="Android 隐私与系统组件">
   <meta property="article:tag" content="国产手机隐私">
   <meta property="article:tag" content="Android 隐私实践笔记">
@@ -24,6 +24,7 @@
   <meta property="article:tag" content="Canta 使用教程">
   <meta property="article:tag" content="InstallerX Revived">
   <meta property="article:tag" content="Dhizuku">
+  <meta property="article:tag" content="RegService">
   <meta property="article:tag" content="输入法隐私">
   <meta property="article:tag" content="关闭系统更新">
   <meta property="article:tag" content="网络层拦截">
@@ -35,23 +36,23 @@
   <meta property="og:image:alt" content="隐私实践笔记：面向国产定制 Android 用户的隐私实践指南">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA">
-  <meta name="twitter:description" content="完整收录 Android 隐私实践笔记：免 root 清理预装、输入法隐私、OTA、网络层与回滚。附 13 章正文、18 处命令与 17 张表格。">
+  <meta name="twitter:description" content="完整收录 Android 隐私实践笔记：免 root 清理预装、输入法隐私、OTA、网络层与回滚。附 13 章正文、20 处命令与 18 张表格。">
   <meta name="twitter:image" content="https://privacy.localhost.cc/og.png">
   <meta name="twitter:image:alt" content="隐私实践笔记：面向国产定制 Android 用户的隐私实践指南">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://privacy.localhost.cc/notes.html#article","url":"https://privacy.localhost.cc/notes.html","mainEntityOfPage":{"@id":"https://privacy.localhost.cc/notes.html#webpage"},"headline":"Android 隐私实践笔记","alternativeHeadline":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","name":"国产定制 Android 隐私实践指南","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","inLanguage":"zh-CN","dateModified":"2026-12-17","wordCount":11930,"isAccessibleForFree":true,"articleSection":"Android 隐私与系统组件","keywords":["国产手机隐私","Android 隐私实践笔记","免 root 卸载预装应用","Shizuku 教程","Canta 使用教程","InstallerX Revived","Dhizuku","输入法隐私","关闭系统更新","网络层拦截","安卓回滚"],"about":["Android","隐私保护","系统组件","国产定制 ROM"],"mentions":[{"@type":"SoftwareApplication","name":"Shizuku","url":"https://github.com/RikkaApps/Shizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Canta","url":"https://github.com/samolego/Canta","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"InstallerX Revived","url":"https://github.com/wxxsfxyzm/InstallerX-Revived","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Dhizuku","url":"https://github.com/iamr0s/Dhizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"}],"audience":{"@type":"Audience","audienceType":"国产定制 Android 用户"},"author":{"@id":"https://privacy.localhost.cc/#publisher"},"publisher":{"@id":"https://privacy.localhost.cc/#publisher"},"isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"image":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebPage","@id":"https://privacy.localhost.cc/notes.html#webpage","url":"https://privacy.localhost.cc/notes.html","name":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"inLanguage":"zh-CN","dateModified":"2026-12-17","breadcrumb":{"@id":"https://privacy.localhost.cc/notes.html#breadcrumb"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebSite","@id":"https://privacy.localhost.cc/#website","name":"隐私实践笔记","alternateName":"Android 隐私实践笔记","url":"https://privacy.localhost.cc/","inLanguage":"zh-CN","publisher":{"@id":"https://privacy.localhost.cc/#publisher"}},{"@type":"BreadcrumbList","@id":"https://privacy.localhost.cc/notes.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"项目主页","item":"https://privacy.localhost.cc/"},{"@type":"ListItem","position":2,"name":"Android 隐私实践笔记","item":"https://privacy.localhost.cc/notes.html"}]},{"@type":"Organization","@id":"https://privacy.localhost.cc/#publisher","name":"隐私实践笔记","url":"https://privacy.localhost.cc/","logo":{"@type":"ImageObject","url":"https://privacy.localhost.cc/favicon.png"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://privacy.localhost.cc/notes.html#article","url":"https://privacy.localhost.cc/notes.html","mainEntityOfPage":{"@id":"https://privacy.localhost.cc/notes.html#webpage"},"headline":"Android 隐私实践笔记","alternativeHeadline":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","name":"国产定制 Android 隐私实践指南","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","inLanguage":"zh-CN","dateModified":"2026-12-27","wordCount":13539,"isAccessibleForFree":true,"articleSection":"Android 隐私与系统组件","keywords":["国产手机隐私","Android 隐私实践笔记","免 root 卸载预装应用","Shizuku 教程","Canta 使用教程","InstallerX Revived","Dhizuku","RegService","输入法隐私","关闭系统更新","网络层拦截","安卓回滚"],"about":["Android","隐私保护","系统组件","国产定制 ROM"],"mentions":[{"@type":"SoftwareApplication","name":"Shizuku","url":"https://github.com/RikkaApps/Shizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Canta","url":"https://github.com/samolego/Canta","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"InstallerX Revived","url":"https://github.com/wxxsfxyzm/InstallerX-Revived","applicationCategory":"MobileApplication","operatingSystem":"Android"},{"@type":"SoftwareApplication","name":"Dhizuku","url":"https://github.com/iamr0s/Dhizuku","applicationCategory":"MobileApplication","operatingSystem":"Android"}],"audience":{"@type":"Audience","audienceType":"国产定制 Android 用户"},"author":{"@id":"https://privacy.localhost.cc/#publisher"},"publisher":{"@id":"https://privacy.localhost.cc/#publisher"},"isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"image":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebPage","@id":"https://privacy.localhost.cc/notes.html#webpage","url":"https://privacy.localhost.cc/notes.html","name":"国产手机隐私实践笔记：免 root 卸载预装、Shizuku、Canta 与 OTA","description":"Android 隐私实践笔记全文：13 章详解国产手机免 root 卸载预装、冻结应用、输入法隐私、安装器与 OTA 更新、网络层拦截和回滚。含 Shizuku、Canta、Dhizuku 操作步骤、命令与风险边界。","isPartOf":{"@id":"https://privacy.localhost.cc/#website"},"inLanguage":"zh-CN","dateModified":"2026-12-27","breadcrumb":{"@id":"https://privacy.localhost.cc/notes.html#breadcrumb"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://privacy.localhost.cc/og.png","width":1200,"height":630}},{"@type":"WebSite","@id":"https://privacy.localhost.cc/#website","name":"隐私实践笔记","alternateName":"Android 隐私实践笔记","url":"https://privacy.localhost.cc/","inLanguage":"zh-CN","publisher":{"@id":"https://privacy.localhost.cc/#publisher"}},{"@type":"BreadcrumbList","@id":"https://privacy.localhost.cc/notes.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"项目主页","item":"https://privacy.localhost.cc/"},{"@type":"ListItem","position":2,"name":"Android 隐私实践笔记","item":"https://privacy.localhost.cc/notes.html"}]},{"@type":"Organization","@id":"https://privacy.localhost.cc/#publisher","name":"隐私实践笔记","url":"https://privacy.localhost.cc/","logo":{"@type":"ImageObject","url":"https://privacy.localhost.cc/favicon.png"}}]}</script>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preload" as="font" crossorigin type="font/woff2" href="fonts/noto-sans-sc-light.woff2">
-  <link rel="stylesheet" href="app.css?v=20261226-6">
-  <link rel="stylesheet" href="reader.css?v=20261226-6">
-  <link rel="stylesheet" href="motion.css?v=20261226-6">
-  <script src="search-index.js?v=20261226-6" defer></script>
-  <script src="site.js?v=20261226-6" defer></script>
-  <script src="reader.js?v=20261226-6" defer></script>
-  <script src="motion.js?v=20261226-6" defer blocking="render"></script>
-  <script src="offline.js?v=20261226-6" defer></script>
+  <link rel="stylesheet" href="app.css?v=20261227-1">
+  <link rel="stylesheet" href="reader.css?v=20261227-1">
+  <link rel="stylesheet" href="motion.css?v=20261227-1">
+  <script src="search-index.js?v=20261227-1" defer></script>
+  <script src="site.js?v=20261227-1" defer></script>
+  <script src="reader.js?v=20261227-1" defer></script>
+  <script src="motion.js?v=20261227-1" defer blocking="render"></script>
+  <script src="offline.js?v=20261227-1" defer></script>
 </head>
 <body class="notes-page" id="top">
   <a class="skip-link" href="#note-content">跳到笔记正文</a>
@@ -75,10 +76,10 @@
         <p class="reader-lede"><strong>本指南所述操作无需 root 或刷机。</strong>操作需要 Windows 电脑，或在 Wi-Fi 环境下启用无线调试并完成配对。</p>
         <aside class="caution-ribbon" aria-label="使用提醒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 19.5H3L12 3.5Z"/><path d="M12 9.2v4.8"/><path d="M12 17h.01"/></svg><span>注意：使用 Canta 时应谨慎处理标记为 UNSAFE 的组件，可能导致重启异常。</span></aside>
       </div>
-      <figure class="lengths" aria-label="全文约 1.19 万字，各章篇幅对比">
+      <figure class="lengths" aria-label="全文约 1.35 万字，各章篇幅对比">
         <figcaption><span class="mono-kicker">CHAPTERS</span><span>各章篇幅</span></figcaption>
         <div class="length-stats">
-          <span class="display"><canvas class="dot-screen" data-dots="1.19" aria-hidden="true"></canvas><span class="fallback">1.19</span></span>
+          <span class="display"><canvas class="dot-screen" data-dots="1.35" aria-hidden="true"></canvas><span class="fallback">1.35</span></span>
           <span><span class="length-unit">万字</span><span class="mono-kicker">TOTAL</span></span>
         </div>
         <div class="length-graph">
@@ -87,7 +88,7 @@
           </div>
           <div class="plot-scale mono"><span>01</span><span>13</span></div>
         </div>
-        <div class="reader-meta"><span>13 章</span><span>38 小节</span><span>18 处代码</span></div>
+        <div class="reader-meta"><span>13 章</span><span>39 小节</span><span>20 处代码</span></div>
       </figure>
       <nav class="quick-tools" aria-label="笔记提到的工具"><a class="tool-pill" href="https://github.com/RikkaApps/Shizuku" target="_blank" rel="noopener noreferrer">Shizuku<span class="arrow" aria-hidden="true">↗</span></a><a class="tool-pill" href="https://github.com/samolego/Canta" target="_blank" rel="noopener noreferrer">Canta<span class="arrow" aria-hidden="true">↗</span></a><a class="tool-pill" href="https://github.com/wxxsfxyzm/InstallerX-Revived" target="_blank" rel="noopener noreferrer">InstallerX Revived<span class="arrow" aria-hidden="true">↗</span></a><a class="tool-pill" href="https://github.com/iamr0s/Dhizuku" target="_blank" rel="noopener noreferrer">Dhizuku<span class="arrow" aria-hidden="true">↗</span></a></nav>
     </header>
@@ -143,7 +144,7 @@
           </details>
           <aside class="freshness-strip" aria-label="资料时效">
             <strong>时效提示</strong>
-            <p>工具链接与关键说明于 <time datetime="2026-12-16">2026-12-16</time> 复核。系统更新、ROM 差异或上游版本变更后，请重新核对；实际操作以本机与项目发布页为准。</p>
+            <p>RegService 资料于 <time datetime="2026-12-27">2026-12-27</time> 核对，工具链接与版本于 <time datetime="2026-12-16">2026-12-16</time> 复核。系统或工具更新后，请以本机与项目发布页为准。</p>
             <a href="#audit">查看校对记录 <span aria-hidden="true">↓</span></a>
           </aside>
           <section class="note-chapter" aria-labelledby="section-01">
@@ -572,8 +573,7 @@ adb shell pm uninstall --user &lt;编号&gt; &lt;包名&gt;
 <p>不同用户空间的应用需求可能不同，不建议直接复制卸载清单。请分别核对各用户空间的使用场景，并根据需要保留应用商店、输入法等组件。</p>
 
 <h3 id="part-08"><span class="part-no">4.6</span><span class="part-name">特殊组件单独说明</span></h3>
-<p>以下对两个组件分别说明。</p>
-<p>这两个包在不同品牌、不同 ROM 版本上的文件名和位置并不统一，下面的包名是小米国行 HyperOS 上的实测结果</p>
+<p>下面先介绍小米国行 HyperOS 上实测的 <a href="#part-09">SystemHelper</a> 和 <a href="#part-10">系统安全组件</a>。不同品牌、不同 ROM 版本上的文件名和位置可能不同。查找中国移动终端管理组件的读者可直接看 <a href="#part-39">4.10 RegService</a>。</p>
 <h3 id="part-09">com.mobiletools.systemhelper —— 联通设备管理代理</h3>
 <p><strong>用途</strong> 文件位于 <code>/system/priv-app/SystemHelper</code>，但 <code>isMiuiPreinstall=false</code>——它不属于 MIUI 自己的预装体系，而是运营商通过终端厂商定制链路预置进来的。入口类是 <code>DMApplication</code>（Device Management，设备管理），服务的 action 为 <code>com.mobiletools.systemhelper.service.IRegisterHelperService</code>。公开拆解主要关注其设备管理服务</p>
 <p class="microhead"><strong>用途：</strong></p>
@@ -624,7 +624,7 @@ adb shell pm uninstall --user &lt;编号&gt; &lt;包名&gt;
 <p>时效与证据等级：以上两节来自 2026 年 10–11 月的第三方拆解与公开讨论，本站未独立复现。2026-12-16 复核时，可核对的是文档与工具链接；组件是否仍预置、权限与行为是否变化，应以本机 <code>dumpsys package</code>、实际版本和原拆解记录为准。</p>
 </blockquote>
 <h3 id="part-11">处理方式</h3>
-<p>两者都可以用同一条命令处理，不需要 root</p>
+<p>以下命令只针对前两节的 SystemHelper 和小米系统安全组件，不需要 root。</p>
 <div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell pm uninstall --user 0 com.mobiletools.systemhelper
 adb shell pm uninstall --user 0 com.miui.guardprovider
 </code></pre></div>
@@ -640,6 +640,66 @@ adb shell pm uninstall --user 0 com.miui.guardprovider
 <li>上述组件并非唯一可能的数据通道，还应核查系统中具有相近权限的其他组件</li>
 <li>如需进一步隔离，可考虑在不同设备上分别使用隐私敏感应用与日常应用</li>
 </ol>
+
+<h3 id="part-39"><span class="part-no">4.10</span><span class="part-name">RegService 的记录与上报</span></h3>
+<p>部分国行手机预装了 RegService，用于中国移动的设备注册和终端管理（DM）。它与联通的 SystemHelper 各自独立。<strong>有研究在特定机型上观察到应用清单上传，但视频中的前台时长等记录是否也传了出去，仍需单独验证。</strong></p>
+
+<p class="microhead"><strong>视频里有哪些本地记录</strong></p>
+<p>B 站作者「Unix时间戳」在<a href="https://www.bilibili.com/video/BV1oeWs6bEND/" target="_blank" rel="noopener noreferrer">介绍 RegService 的视频</a>中展示了样机上的本地记录。下表根据视频封面和预览画面整理，数字仅对应这台手机。点击时间可跳到原片。</p>
+<div class="table-scroll" role="region" aria-label="视频中的本地记录，可横向滚动" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">原片时间</th>
+<th scope="col">样机上的记录</th>
+<th scope="col">能看出什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.bilibili.com/video/BV1oeWs6bEND/?t=58" target="_blank" rel="noopener noreferrer">00:58</a></td>
+<td>应用清单里有 512 个包名</td>
+<td>清单可能包含系统预装包，用户自己安装的应用可能更少。</td>
+</tr>
+<tr>
+<td><a href="https://www.bilibili.com/video/BV1oeWs6bEND/?t=83" target="_blank" rel="noopener noreferrer">01:23</a></td>
+<td>133 个应用有前台使用时长记录</td>
+<td>结合使用次数，可以区分哪些应用偶尔打开、哪些经常用。</td>
+</tr>
+<tr>
+<td><a href="https://www.bilibili.com/video/BV1oeWs6bEND/?t=116" target="_blank" rel="noopener noreferrer">01:56</a></td>
+<td>按月、按应用统计的流量</td>
+<td>能比较各应用的流量消耗，看不出具体浏览内容。</td>
+</tr>
+<tr>
+<td><a href="https://www.bilibili.com/video/BV1oeWs6bEND/?t=141" target="_blank" rel="noopener noreferrer">02:21</a></td>
+<td>Wi-Fi 接入点的 MAC 地址、蜂窝网络小区编号和信号强度</td>
+<td>反复出现的接入点可能暴露常去的地点。手机能搜到某个热点，不代表它连接过这个热点。</td>
+</tr>
+</tbody>
+</table></div>
+<p>以封面中的哔哩哔哩为例，308 小时是应用停留在前台的时间。即使加上流量统计，也看不出用户看过哪条视频。作者还在 <a href="https://www.bilibili.com/video/BV1oeWs6bEND/?t=183" target="_blank" rel="noopener noreferrer">03:03</a> 标明，这批记录中未见通讯录、短信和通话记录。</p>
+
+<p class="microhead"><strong>哪些数据有上传证据</strong></p>
+<p>在 <a href="https://www.scss.tcd.ie/Doug.Leith/pubs/wisecfp034-liu.pdf#page=7" target="_blank" rel="noopener noreferrer">WiSec 2023 论文《Android OS Privacy Under the Loupe – A Tale from the East》</a>中，研究人员分析了三台国行 Android 11 手机的网络请求。他们在恢复出厂设置后和插入 SIM 卡时观察到注册请求携带设备标识 IMEI，还观察到中国移动的终端管理组件向 <code>a.fxltsbl.com</code> 上传已安装应用的包名列表。研究人员未能确定清单的用途。按论文第 7 页的记录，可在这些机型上核对以下包名。</p>
+<ul>
+<li>Redmi Note 11（MIUI 12.5.4.0）对应 <code>com.miui.dmregservice</code>。</li>
+<li>一加 9R（ColorOS 11.2）和 realme Q3 Pro（realme UI 2.0）对应 <code>com.coloros.regservice</code>。</li>
+</ul>
+<blockquote>
+<p><strong>本地保存和网络上传要分开看。</strong> 论文中的样机上传过应用清单。视频里的使用时长、流量和附近网络记录是否上传、多久上传一次，单凭这些画面无法判断。本站未在真机上独立复现。</p>
+</blockquote>
+<p><a href="https://www.future-forum.org.cn/cn/leon/a/upfiles/file/202512/20251209174530913091.pdf#page=33" target="_blank" rel="noopener noreferrer">《中国移动 5G 手机产品白皮书（2026 年版）》第 3.4.1 节</a>要求普通合作库产品支持终端管理。该条款没有指定包名，也没有要求上传应用使用时长。</p>
+<p>同名组件也可能有不同实现。例如，<a href="https://temp.wiko.com/upload/product/20250806/06dffdd99aae5ad95c25e447163f8cd9.pdf#page=22" target="_blank" rel="noopener noreferrer">WIKO JLG-AN00 的预置应用公示</a>把 RegService 的用途列为改善通信服务质量或提供定制服务，列出读取应用列表、位置、电话、网络通信和蓝牙等权限。公示没有给出包名，不能单凭名称认定它与论文里的组件相同。</p>
+
+<p class="microhead"><strong>在自己的手机上核对</strong></p>
+<p>先在系统设置的应用管理中显示系统应用，搜索 RegService。也可以用 <a href="https://developer.android.com/tools/adb?hl=zh-cn#pm" target="_blank" rel="noopener noreferrer">ADB</a> 按包名查询。以下以用户 0 为例，检查其他用户空间时换成对应的用户 ID。</p>
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell pm list packages --user 0 regservice
+</code></pre></div>
+<p>命令执行成功但没有输出，说明该用户已安装的应用中，没有包名包含 <code>regservice</code>。采用其他包名的组件不会出现在结果里。若返回 <code>package:com.coloros.regservice</code>，可用下条命令查看包详情。其他机型请换成实际返回的完整包名，去掉开头的 <code>package:</code>。</p>
+<div class="code-shell"><div class="code-head"><span class="code-lang">bash</span><button class="copy-button" type="button" aria-label="复制这段代码">复制</button></div><pre class="code-block" data-language="bash" tabindex="0"><code class="language-bash">adb shell dumpsys package com.coloros.regservice
+</code></pre></div>
+<p>记下机型、系统版本和 <code>versionName</code>，核对目标用户的 <code>installed</code> 状态。<code>requested permissions</code> 列出申请的权限，<code>granted=true</code> 表示相应权限已授予。两者都不能说明应用实际读取或发送了什么。</p>
+<p><strong>能删吗？</strong> 以上两条命令只查询信息。若还不清楚这版系统有哪些功能依赖它，或没有可用的恢复方案，建议保留。请勿仅凭名称套用上一节的卸载命令。</p>
 </section>
 
 <section class="note-chapter" aria-labelledby="section-05">
@@ -1122,8 +1182,9 @@ adb shell pm enable com.android.updater
 </section>
 
           <section class="audit-note" id="audit" aria-labelledby="audit-title">
-            <div class="audit-head"><span class="label" id="audit-title">校对与时效</span><span class="en">REVIEW / 2026-12-16</span></div>
-            <p class="audit-lede">本次复核了工具链接、发布版本与容易随系统变化的技术表述，具体更新如下。</p>
+            <div class="audit-head"><span class="label" id="audit-title">校对与时效</span><span class="en">REVIEW / 2026-12-27</span></div>
+            <p class="audit-lede">2026-12-27 新增 <a href="#part-39">4.10 RegService 的记录与上报</a>，对照视频画面、网络测量论文和厂商公示，区分本地记录与实际上传，并补充只读核对方法。</p>
+            <p>以下为 2026-12-16 的工具与技术说明校对记录。</p>
             <ul>
               <li><strong>工具链接</strong>　修正 InstallerX Revived 与 Dhizuku 的两个失效地址；Shizuku、Canta 地址复核有效。</li>
               <li><strong>Shizuku</strong>　启动命令更新至 v13.6.0 发布说明；该版本于 2025-05-25 发布，支持 Android 16 QPR1。</li>
