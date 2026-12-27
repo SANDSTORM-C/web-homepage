@@ -1,5 +1,5 @@
 // Publish a new version with each release of the offline files.
-const version = "20261226-6";
+const version = "20261227-1";
 const scope = self.registration.scope;
 const prefix = `android-privacy:${encodeURIComponent(scope)}:`;
 const cacheName = prefix + version;
@@ -8,7 +8,7 @@ const pages = new Set(["index.html", "notes.html"].map(absolute));
 const assets = new Set([
   ...["app.css", "site.js", "search-index.js", "dial.js", "reader.css", "reader.js", "motion.css", "motion.js", "offline.js"]
     .map(file => `${file}?v=${version}`),
-  "fingerprint.svg?v=3",
+  "fingerprint.svg?v=4",
   "fonts/geist-latin.woff2", "fonts/geist-mono-latin.woff2", "fonts/noto-sans-sc-light.woff2",
   "favicon.png", "favicon.svg", "manifest.webmanifest", "icon-192.png", "icon-512.png"
 ].map(absolute));

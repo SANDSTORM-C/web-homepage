@@ -58,16 +58,20 @@
     const links = document.createElement("nav");
     links.className = "plot-links";
     links.setAttribute("aria-label", "按篇幅选择章节");
-    const caption = figure.querySelector("figcaption span:last-child");
-    const defaultText = "选择柱子，跳转到对应章节";
-    const preview = (index = -1) => {
+    const caption = figure.querySelector(".plot-caption");
+    const defaultText = navigator.maxTouchPoints ? "横滑预览，轻点跳转" : "悬停预览，点击跳转";
+    const preview = (index = -1, touch = false) => {
+      const link = links.children[index];
+      if (touch && link) caption.href = link.hash;
+      else caption.removeAttribute("href");
       if (index === previewIndex) return;
       previewIndex = index;
-      const link = links.children[index];
       screen.dataset.dots = fallback.textContent = link ? String(lengths[index]) : total;
       unit.textContent = link ? "字" : "万字";
       label.textContent = link ? "CH " + link.textContent : "TOTAL";
-      caption.textContent = link ? link.dataset.title : defaultText;
+      caption.textContent = link ? link.textContent + " · " + link.dataset.title : defaultText;
+      links.querySelector(".previewing")?.classList.remove("previewing");
+      link?.classList.add("previewing");
       paint(screen);
       paint(plot);
     };
@@ -87,12 +91,51 @@
       });
       links.append(link);
     });
-    links.addEventListener("pointerleave", () => {
+    links.addEventListener("pointerleave", event => {
+      if (event.pointerType === "touch") return;
       hovered = -1;
       preview(Array.from(links.children).indexOf(document.activeElement));
     });
     links.addEventListener("focusout", (event) => {
       if (!links.contains(event.relatedTarget)) preview(hovered);
+    });
+
+    // Keep native links for taps. A horizontal scrub leaves a larger target in
+    // the caption, while the browser handles vertical scrolling and zooming.
+    let touchStart;
+    let scrubbing = false;
+    links.addEventListener("pointerdown", event => {
+      if (!event.isPrimary) return;
+      scrubbing = false;
+      touchStart = event.pointerType === "touch" ? event : undefined;
+    });
+    links.addEventListener("pointermove", event => {
+      if (event.pointerId !== touchStart?.pointerId) return;
+      const dx = Math.abs(event.clientX - touchStart.clientX);
+      if (!scrubbing && (dx < 8 || dx <= Math.abs(event.clientY - touchStart.clientY))) return;
+      scrubbing = true;
+      const { left, width } = links.getBoundingClientRect();
+      const column = Math.floor((event.clientX - left) / width * lengths.length);
+      const index = Math.max(0, Math.min(lengths.length - 1, column));
+      preview(index, true);
+    });
+    // A native fling can swallow the next tap on the chapter name. Cancel it
+    // only once a one-finger horizontal gesture has selected a column.
+    links.addEventListener("touchmove", event => {
+      if (scrubbing && event.touches.length === 1 && event.cancelable) event.preventDefault();
+    }, { passive: false });
+    links.addEventListener("pointerup", () => { touchStart = undefined; });
+    links.addEventListener("pointercancel", () => {
+      touchStart = undefined;
+      scrubbing = false;
+      preview();
+    });
+    links.addEventListener("click", event => {
+      if (scrubbing && event.detail) event.preventDefault();
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!caption.hasAttribute("href") || links.contains(event.target) || caption.contains(event.target)) return;
+      preview();
     });
     figure.querySelector(".plot-scale").hidden = true;
     plot.parentElement.append(links);
@@ -207,12 +250,19 @@
   // The dial consumes the same visible list and bookmark as the home page.
   const filters = document.querySelector(".filters");
   if (filters) {
-    const items = document.querySelectorAll(".chapter-list li");
-    const chapters = new Map((window.PRIVACY_SEARCH_DATA?.docs || [])
+    const list = document.querySelector(".chapter-list");
+    const items = Array.from(list.children);
+    const toggle = document.querySelector(".parts-toggle");
+    const docs = window.PRIVACY_SEARCH_DATA?.docs || [];
+    const parts = new Map();
+    const chapters = new Map(docs
       .filter(doc => doc.type === "chapter").map(doc => [doc.id, doc.characters]));
     for (const item of items) {
       const link = item.querySelector("a");
-      const characters = chapters.get(link.hash.slice(1));
+      const id = link.hash.slice(1);
+      const children = docs.filter(doc => doc.type === "part" && doc.parent === id);
+      if (children.length) parts.set(item, children);
+      const characters = chapters.get(id);
       if (!characters) continue;
       const size = document.createElement("span");
       size.className = "chapter-size";
@@ -222,6 +272,37 @@
       size.append(unit);
       link.querySelector(":scope > svg").replaceWith(size);
     }
+    // Keep the links in reading order and build them only on the first expansion.
+    function addParts() {
+      for (const [item, children] of parts) {
+        const group = document.createElement("ol");
+        group.className = "chapter-parts";
+        for (const part of children) {
+          const row = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = "notes.html#" + part.id;
+          const number = document.createElement("span");
+          number.className = "mono";
+          number.textContent = part.no;
+          link.append(number, part.title);
+          row.append(link);
+          group.append(row);
+        }
+        item.append(group);
+      }
+    }
+    function syncParts() {
+      if (!toggle) return;
+      toggle.hidden = !items.some(item => !item.hidden && parts.has(item));
+      list.classList.toggle("has-parts", !toggle.hidden && toggle.getAttribute("aria-expanded") === "true");
+    }
+    toggle?.addEventListener("click", () => {
+      if (!list.querySelector(".chapter-parts")) addParts();
+      const expanded = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.querySelector("span").textContent = expanded ? "收起小节" : "展开小节";
+      syncParts();
+    });
     const count = document.querySelector(".directory .count");
     const buttons = Array.from(filters.querySelectorAll("button"));
     const applyFilter = (group) => {
@@ -233,6 +314,7 @@
         if (!el.hidden) n++;
       });
       count.textContent = `( ${String(n).padStart(2, "0")} )`;
+      syncParts();
     };
     filters.hidden = false;
     filters.addEventListener("click", (event) => {

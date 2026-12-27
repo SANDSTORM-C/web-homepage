@@ -31,13 +31,13 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preload" as="font" crossorigin type="font/woff2" href="fonts/noto-sans-sc-light.woff2">
-  <link rel="stylesheet" href="app.css?v=20261226-6">
-  <link rel="stylesheet" href="motion.css?v=20261226-6">
-  <script src="search-index.js?v=20261226-6" defer></script>
-  <script src="site.js?v=20261226-6" defer></script>
-  <script src="dial.js?v=20261226-6" defer></script>
-  <script src="motion.js?v=20261226-6" defer blocking="render"></script>
-  <script src="offline.js?v=20261226-6" defer></script>
+  <link rel="stylesheet" href="app.css?v=20261227-1">
+  <link rel="stylesheet" href="motion.css?v=20261227-1">
+  <script src="search-index.js?v=20261227-1" defer></script>
+  <script src="site.js?v=20261227-1" defer></script>
+  <script src="dial.js?v=20261227-1" defer></script>
+  <script src="motion.js?v=20261227-1" defer blocking="render"></script>
+  <script src="offline.js?v=20261227-1" defer></script>
 </head>
 <body class="home-page" id="top">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -59,27 +59,27 @@
     <main id="main" tabindex="-1">
       <section class="cover" aria-labelledby="home-title">
         <div class="intro">
-          <p class="mono-kicker">ANDROID / FIELD NOTES</p>
+          <p class="mono-kicker">FIELD NOTES <span>ANDROID</span></p>
           <h1 id="home-title">隐私实践笔记</h1>
-          <p class="header-sub"><span class="sub-full">面向国产定制 Android 用户，无需 root 或刷机。<br>从管理预装应用到调整系统权限，附回滚方法。</span><span class="sub-short">管理预装应用与系统权限。<br>无需 root 或刷机。</span></p>
+          <p class="header-sub"><span class="sub-full">管理预装应用、系统权限与网络上报，附回滚方法。<br>适用于国产定制 Android 系统，无需 root 或刷机。</span><span class="sub-short">管理预装应用与系统权限。<br>无需 root 或刷机。</span></p>
         </div>
         <div class="readouts">
           <a class="readout total" href="notes.html" aria-label="开始阅读，共 13 章，38 小节，18 处代码">
-            <span class="readout-head"><span class="total-label">开始阅读</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+            <span class="readout-head"><span class="total-label">开始阅读</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></span>
             <span class="display"><canvas class="dot-screen" data-dots="13" aria-hidden="true"></canvas><span class="fallback">13</span><span class="unit">章</span></span>
             <span class="readout-foot">38 小节 · 18 处代码</span>
           </a>
           <a class="readout revision" href="notes.html#audit" aria-label="查看 2026 年 12 月 16 日的校对记录">
-            <span class="readout-head">校对记录 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+            <span class="readout-head">校对记录 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></span>
             <time class="display" datetime="2026-12-16"><canvas class="dot-screen" data-dots="12.16" aria-hidden="true"></canvas><span class="fallback">12.16</span></time>
             <span class="readout-foot">星期三 <span class="mono-kicker">2026</span></span>
           </a>
         </div>
         <div class="impression">
           <div class="dial">
-            <div class="dial-face">
+            <div class="dial-face" aria-describedby="dial-guide">
               <div class="print" aria-hidden="true">
-                <img src="fingerprint.svg?v=3" alt="" draggable="false" width="400" height="400">
+                <img src="fingerprint.svg?v=4" alt="" draggable="false" width="400" height="400">
                 <span class="aperture"></span>
               </div>
               <svg class="scale" viewBox="-240 -240 480 480" aria-hidden="true"></svg>
@@ -110,6 +110,10 @@
       <nav class="directory" id="directory" aria-labelledby="directory-title">
         <div class="directory-bar">
           <h2 id="directory-title">笔记目录 <span class="count" aria-live="polite">( 13 )</span></h2>
+          <button class="parts-toggle" type="button" aria-expanded="false" aria-controls="chapter-list" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M4 12h6M4 17h9M15 10l3 3 3-3"/></svg>
+            <span>展开小节</span>
+          </button>
           <div class="filters" role="group" aria-label="筛选笔记章节" hidden>
             <button type="button" data-filter="all" aria-pressed="true" aria-label="全部章节"><span>全部章节</span><span class="filter-short">全部</span></button>
             <button type="button" data-filter="start" aria-pressed="false" aria-label="入门准备"><span>入门准备</span><span class="filter-short">入门</span></button>
@@ -118,7 +122,7 @@
             <button type="button" data-filter="restore" aria-pressed="false" aria-label="操作与回滚"><span>操作与回滚</span><span class="filter-short">回滚</span></button>
           </div>
         </div>
-        <ol class="chapter-list">
+        <ol class="chapter-list" id="chapter-list">
           <li data-group="start">
             <a href="notes.html#section-01">
               <span class="num">01</span>
@@ -315,7 +319,7 @@
         <h3 class="dial-title"></h3>
         <p class="dial-summary"></p>
       </div>
-      <p class="dial-guide">沿刻度滑动选章，轻触指纹翻到下一章</p>
+      <p class="dial-guide" id="dial-guide">沿刻度滑动选章，轻触指纹翻到下一章</p>
       <div class="dial-footer"></div>
     </div>
   </dialog>

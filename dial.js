@@ -15,7 +15,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const aperture = dial.querySelector(".aperture");
   const [previous, next] = controls.querySelectorAll("button");
-  const chapters = Array.from(document.querySelectorAll(".chapter-list a"), a => ({
+  const chapters = Array.from(document.querySelectorAll(".chapter-list > li > a"), a => ({
     item: a.closest("li"),
     id: a.hash.slice(1),
     name: a.querySelector(".row-copy > span").textContent,
@@ -45,21 +45,25 @@
     const group = node("g", { class: "sector" });
     const start = a - step / 2;
     const end = a + step / 2;
-    node("path", { d: arc(start + 1.1, end - 1.1, 178), class: "band" }, group);
+    // Six equal intervals leave the center LED exactly on the chapter bearing.
+    node("path", { d: arc(start + 2, end - 2, 178), class: "band", pathLength: 6 }, group);
     node("path", { d: arc(start + 1.1, end - 1.1, 166), class: "position", pathLength: 1 }, group);
+    // Major and minor ticks have different weights on the full-size scale.
+    node("path", { d: `M${point(a, 191)}L${point(a, 204)}`, class: "ticks" }, group);
     const ticks = [];
-    for (let j = -5; j <= 5; j++) {
-      const t = a + j * step / 11;
-      ticks.push(`M${point(t, 189)}L${point(t, j === 0 ? 204 : 195)}`);
+    for (let j = -6; j <= 6; j++) {
+      if (j === 0) continue;
+      const t = a + j * step / 13;
+      ticks.push(`M${point(t, 191)}L${point(t, 196)}`);
     }
-    node("path", { d: ticks.join(""), class: "ticks" }, group);
-    const [x, y] = point(a, 222);
+    node("path", { d: ticks.join(""), class: "ticks minor" }, group);
+    const [x, y] = point(a, 223);
     node("text", { x, y }, group).textContent = number;
     node("path", { d: arc(start, end, 192), class: "hit-area" }, group);
     return group;
   });
   const needle = node("g", { class: "needle" });
-  node("circle", { cx: 0, cy: -178, r: 6 }, needle);
+  node("circle", { cx: 0, cy: -178, r: 5 }, needle);
 
   // A dial preview never moves the bookmark. The white card remains the book
   // entry until the reader explicitly chooses a chapter on the dial.
@@ -103,15 +107,42 @@
   let glide;
   const setAngle = value => dial.style.setProperty("--angle", angle(value) + "deg");
 
+  // Looking around the scale is independent of selecting a chapter or moving
+  // the bookmark. Wait briefly so passing over a tick won't hide the print.
+  const hidePreview = () => {
+    clearTimeout(previewTimer);
+    aperture.classList.remove("show-icon");
+  };
+  function showPreview(chapter) {
+    aperture.replaceChildren(chapter.icon);
+    aperture.dataset.name = chapter === chapters[index] ? chapter.summary : chapter.name;
+    aperture.dataset.stats = chapter.length || "";
+    aperture.classList.add("show-icon");
+  }
+  sections.forEach((sector, i) => {
+    sector.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "mouse" || event.buttons || drag || glide !== undefined ||
+          dialog.open || !available.includes(i)) return;
+      clearTimeout(previewTimer);
+      if (aperture.classList.contains("show-icon")) showPreview(chapters[i]);
+      else previewTimer = setTimeout(() => showPreview(chapters[i]), 120);
+    });
+    sector.addEventListener("pointerleave", event => {
+      if (event.pointerType !== "mouse" || event.buttons || dialog.open) return;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(hidePreview, 80);
+    });
+  });
+
   // Keep the trail on the numbered scale, separate from the saved reading arc.
   function clearTrail() {
     svg.querySelectorAll(".band, .ticks").forEach(el => el.getAnimations?.().forEach(a => a.cancel()));
   }
 
   function feedback(from, to) {
-    aperture.classList.add("show-icon");
     clearTimeout(previewTimer);
-    previewTimer = setTimeout(() => aperture.classList.remove("show-icon"), 1100);
+    showPreview(chapters[to]);
+    previewTimer = setTimeout(hidePreview, 1100);
     if (dialog.open && haptic.getAttribute("aria-pressed") === "true") navigator.vibrate(7);
     if (reduced.matches || !face.animate) return;
     const direction = Math.sign(to - from);
@@ -146,11 +177,13 @@
     if (index === i) return;
     const from = index;
     sections[from]?.classList.remove("selected");
+    chapters[from]?.item.classList.remove("on-dial");
     sections[i].classList.add("selected");
+    chapter.item.classList.add("on-dial");
     index = i;
     setAngle(i);
     face.setAttribute("aria-valuenow", i + 1);
-    face.setAttribute("aria-valuetext", chapter.number + " " + chapter.name);
+    face.setAttribute("aria-valuetext", [chapter.number, chapter.name, chapter.length].filter(Boolean).join(" "));
     link.href = chapter.href;
     link.setAttribute("aria-label", `阅读本章，第${i + 1}章，${chapter.name}`);
     link.querySelector(".num").textContent = chapter.number;
@@ -161,13 +194,13 @@
     dialog.querySelector(".dial-meta .sr-only").textContent = `第 ${i + 1} 章，共 ${count} 章`;
     dialog.querySelector(".dial-summary").textContent = chapter.summary;
     dialog.querySelector(".dial-stats").textContent = chapter.length || "";
-    aperture.replaceChildren(chapter.icon);
     if (user) feedback(from, i);
   }
 
   // Preserve absolute chapter bearings even when just one category is visible.
   function syncDirectory() {
     stopMotion();
+    hidePreview();
     clearTrail();
     const saved = chapters.findIndex(chapter => chapter.id === resume.dataset.chapter);
     const fraction = Number(resume.dataset.progress) || 0;
@@ -331,6 +364,7 @@
   const compact = matchMedia("(max-width: 699px), (max-height: 500px)");
   function sync() {
     stopMotion();
+    hidePreview();
     face.inert = compact.matches && !dialog.open;
     if (!compact.matches && dialog.open) dialog.close();
   }
