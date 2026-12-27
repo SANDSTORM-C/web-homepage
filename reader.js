@@ -268,7 +268,10 @@
     scheduleRuler();
   });
   document.addEventListener("focusin", event => {
-    if (event.target !== ruler) showNav();
+    if (event.target === ruler) return;
+    // Keep the article under the pointer until click. Keyboard focus still restores navigation.
+    if (article.contains(event.target) && event.target.matches(":active")) return;
+    showNav();
   });
   contents.addEventListener("toggle", showNav);
   document.addEventListener("click", (event) => {
